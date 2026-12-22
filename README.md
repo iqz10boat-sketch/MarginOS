@@ -76,3 +76,8 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 - The CI integration suite covers key core paths, but complete browser E2E, extensive concurrency/failure-path, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
 
 See docs/IMPLEMENTATION_PLAN.md for the delivery sequence and docs/DEVELOPMENT_LOG.md for changes made to date.
+
+
+## Implementation status and limitations
+
+See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the implemented slices, explicit boundaries and remaining production-readiness work. The branch is an engineering build; do not use real company financial or customer data until the security, data-governance and operational gates have been completed.
