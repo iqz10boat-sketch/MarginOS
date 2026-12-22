@@ -36,7 +36,7 @@ The API container applies migrations using the separate migrator login before st
 
 In the initial local environment, ALLOW_SIGNUP=true permits the first workspace owner to register. Turn it off after workspace creation or before any shared deployment.
 
-## Run services directly
+## Seed a synthetic demo workspace\n\nSet `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters) in your local environment, enable self-registration only while creating the local demo owner, then run `npm run demo:seed`. It creates connected synthetic SpendGuard, Cost Intelligence, OpsRadar, GrowthPayback and Scenario Lab records and asks the registered Evidence Copilot questions through the real APIs. Use a dedicated local demo tenant; each run adds a new sample set. These records are not Rentomojo data or actual business outcomes. See `docs/DEMO_WALKTHROUGH.md`.\n\n## Run services directly
 
 1. Copy .env.example to .env and set secure local credentials.
 2. Run docker compose up -d postgres redis minio.

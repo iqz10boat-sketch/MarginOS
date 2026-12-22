@@ -3,8 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.11" },
-  "workspaces": ["apps/api", "apps/web", "apps/worker"],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/worker"
+  ],
   "scripts": {
     "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm run dev --workspace apps/api",
@@ -13,7 +19,10 @@
     "migrate": "npm run migrate --workspace apps/api",
     "test": "npm run test --workspace apps/api",
     "build": "npm run build --workspace apps/web",
-    "check": "npm run check --workspace apps/api && npm run build --workspace apps/web"
+    "check": "npm run check --workspace apps/api && npm run build --workspace apps/web && node --check scripts/seed-demo.js",
+    "demo:seed": "node scripts/seed-demo.js"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }
