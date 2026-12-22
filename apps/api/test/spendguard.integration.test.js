@@ -123,6 +123,17 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
     assert.equal(detail.status, 200);
     assert.equal(detail.payload.data.exceptions.length, first.payload.data.exceptionCount);
 
+    const exceptionToResolve = detail.payload.data.exceptions.find((item) => item.review_status === "open");
+    assert.ok(exceptionToResolve);
+    const resolution = await call("/api/v1/reconciliation-exceptions/" + exceptionToResolve.id + "/resolve", {
+      method: "POST", token: ownerA.token,
+      body: { resolution: "resolved", resolutionNote: "Compared the invoice line with the accepted receipt and recorded the verified disposition." }
+    });
+    assert.equal(resolution.status, 200, JSON.stringify(resolution.payload));
+    assert.equal(resolution.payload.data.review_status, "resolved");
+    const updatedDetail = await call("/api/v1/reconciliations/" + first.payload.data.id, { token: ownerA.token });
+    assert.equal(updatedDetail.payload.data.exceptions.find((item) => item.id === exceptionToResolve.id).review_status, "resolved");
+
     const duplicateInvoice = await call("/api/v1/invoices", { method: "POST", token: ownerA.token, body: invoiceBody });
     assert.equal(duplicateInvoice.status, 409);
   });

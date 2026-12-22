@@ -262,7 +262,7 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
     if (invoiceRate.minus(poRate).abs().gt("0.01")) {
       exceptions.push({
         code: "RATE_MISMATCH", severity: "high", expected: line.po_unit_price, actual: line.invoice_unit_price,
-        difference: money(invoiceRate.minus(poRate).toString()), exposure: calculateRateExposure(qty, invoiceRate, poRate).toFixed(2),
+        difference: money(invoiceRate.minus(poRate).toString()), exposure: calculateRateExposure(qty.toString(), invoiceRate.toString(), poRate.toString()).toFixed(2),
         evidence: { ...evidenceBase, invoiceLineId: line.invoice_line_id, purchaseOrderLineId: line.purchase_order_line_id }
       });
     }

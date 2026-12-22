@@ -17,7 +17,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Vendor, purchase order, goods receipt and invoice creation/list APIs.
 - Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
-- React workspace shell and SpendGuard record views.
+- React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus an opt-in PostgreSQL-backed API integration suite; CI provisions PostgreSQL and runs the migration and integration suite.
 
