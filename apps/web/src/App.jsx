@@ -1,0 +1,32 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth.jsx";
+import Login from "./pages/Login.jsx";
+import Shell from "./pages/Shell.jsx";
+import SpendGuard from "./pages/SpendGuard.jsx";
+import ModuleStatus from "./pages/ModuleStatus.jsx";
+
+function Protected({ children }) {
+  const { session, ready } = useAuth();
+  if (!ready) return <div className="boot"><div className="boot-mark">M</div><span>Loading MarginOS workspace</span></div>;
+  return session ? children : <Navigate to="/login" replace />;
+}
+export default function App() {
+  const { session } = useAuth();
+  return <Routes>
+    <Route path="/login" element={session ? <Navigate to="/" replace /> : <Login />} />
+    <Route path="/" element={<Protected><Shell /></Protected>}>
+      <Route index element={<ModuleStatus overview />} />
+      <Route path="spendguard" element={<SpendGuard />} />
+      <Route path="cost-intelligence" element={<ModuleStatus title="Cost Intelligence" />} />
+      <Route path="opsradar" element={<ModuleStatus title="OpsRadar" />} />
+      <Route path="growth-payback" element={<ModuleStatus title="GrowthPayback" />} />
+      <Route path="scenario-lab" element={<ModuleStatus title="Scenario Laboratory" />} />
+      <Route path="copilot" element={<ModuleStatus title="Evidence Copilot" />} />
+      <Route path="imports" element={<ModuleStatus title="Data Imports" />} />
+      <Route path="reports" element={<ModuleStatus title="Reports" />} />
+      <Route path="audit" element={<ModuleStatus title="Audit Log" />} />
+      <Route path="settings" element={<ModuleStatus title="Settings" />} />
+    </Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>;
+}

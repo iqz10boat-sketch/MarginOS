@@ -1,0 +1,28 @@
+# Database Design
+
+## Platform and identity
+
+- tenants holds organisation status/settings.
+- users is a global identity record; email is unique.
+- memberships maps a user to a tenant and a constrained role. RLS allows tenant-scoped access, plus a user to read their own memberships during tenant discovery at login.
+- sessions stores refresh token hashes, CSRF hashes, family IDs, expiry, revocation and replacement metadata. It is global auth metadata so refresh lookup can happen before tenant context is known.
+
+## SpendGuard
+
+- vendors belongs to a tenant; vendor tax IDs are unique within a tenant where supplied.
+- vendor_contracts and contract_rates persist effective-dated contract/rate records. API management and PO contract validation are not delivered yet.
+- purchase_orders belongs to a vendor. purchase_order_lines uses exact quantity/rate values.
+- goods_receipts can have multiple rows per PO; receipt lines preserve accepted and rejected quantities and reference the same PO line/PO pair.
+- invoices references a PO and the same vendor; a unique tenant/vendor/normalised-number index prevents duplicate invoice submissions.
+- invoice_lines references PO lines through a tenant/PO-aware composite foreign key.
+- reconciliation_runs stores the immutable run outcome; reconciliation_exceptions stores expected/actual/difference values and JSON evidence, plus reviewer resolution history.
+
+## Governance and reliability
+
+- audit_events is append-only by trigger.
+- idempotency_keys scopes a key by tenant, actor and operation, stores a request hash and completed JSON response.
+- All tenant-owned tables use RLS and FORCE ROW LEVEL SECURITY. The API tenant transaction helper uses set_config with transaction-local settings so context cannot leak when a pooled connection is returned.
+
+## Money and precision
+
+Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The API passes decimal strings and uses decimal.js for calculations. The initial rounding policy is ROUND_HALF_UP at the presentation/storage boundary; formulas and denominator policies must be expanded per metric as additional modules are delivered.
