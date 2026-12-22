@@ -25,3 +25,27 @@
 .resolution-actions{display:flex;flex-wrap:wrap;gap:7px}
 .resolved-note{font-size:9px;margin:4px 0 2px;line-height:1.5}
 @media(max-width:760px){.resolution-controls{align-items:stretch;flex-direction:column}.resolution-actions{justify-content:flex-end}.calculated-total{gap:8px 13px}}
+
+.ops-form .ops-json-field{grid-column:1/-1}
+.ops-form textarea,.ops-resolution textarea{width:100%;resize:vertical;border:1px solid #354b60;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:9px 11px;font:inherit;font-size:10px;line-height:1.5}
+.ops-form textarea:focus,.ops-resolution textarea:focus{outline:none;border-color:#5dbcae;box-shadow:0 0 0 3px #5bd3bd15}
+.ops-actions{display:flex;align-items:center;gap:9px}
+.ops-actions select{background:#142338;border:1px solid #34465d;color:#b8c8d8;border-radius:6px;padding:7px 9px;font-size:10px}
+.ops-exception-list{padding:3px 17px}
+.ops-exception{padding:17px 2px;border-bottom:1px solid #27394e}
+.ops-exception:last-child{border-bottom:0}
+.ops-exception-head{display:flex;justify-content:space-between;gap:18px}
+.ops-entity{font-size:9px;color:#88a1b5;text-transform:uppercase;letter-spacing:.08em}
+.ops-exception h3{margin:5px 0 6px;font-size:13px;color:#dbe7f0}
+.ops-exception p{font-size:10px;line-height:1.6;color:#91a4b7;margin:0 0 9px;max-width:750px}
+.ops-score{min-width:72px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ops-score small{font-size:8px;letter-spacing:.12em;color:#7890a8}
+.ops-score strong{font-size:21px;color:#dce9f1;font-variant-numeric:tabular-nums}
+.ops-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0;color:#8297ac;font-size:9px}
+.ops-evidence{margin:10px 0;color:#98b0c3;font-size:9px}
+.ops-evidence summary{cursor:pointer}
+.ops-evidence pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #293d51;background:#0c1928;color:#afc4d3;border-radius:7px;padding:10px;font-size:9px;line-height:1.55}
+.ops-resolution{display:flex;align-items:flex-end;gap:10px;margin-top:12px}
+.ops-resolution textarea{flex:1;min-height:48px}
+.ops-resolution>div{display:flex;gap:7px}
+@media(max-width:760px){.ops-exception-head{gap:8px}.ops-score{min-width:58px}.ops-resolution{align-items:stretch;flex-direction:column}.ops-resolution>div{justify-content:flex-end}.ops-actions select{max-width:100px}.ops-meta{gap:8px}}

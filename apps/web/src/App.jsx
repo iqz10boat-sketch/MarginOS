@@ -3,6 +3,7 @@ import { useAuth } from "./auth.jsx";
 import Login from "./pages/Login.jsx";
 import Shell from "./pages/Shell.jsx";
 import SpendGuard from "./pages/SpendGuard.jsx";
+import OpsRadar from "./pages/OpsRadar.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
 
 function Protected({ children }) {
@@ -18,7 +19,7 @@ export default function App() {
       <Route index element={<ModuleStatus overview />} />
       <Route path="spendguard" element={<SpendGuard />} />
       <Route path="cost-intelligence" element={<ModuleStatus title="Cost Intelligence" />} />
-      <Route path="opsradar" element={<ModuleStatus title="OpsRadar" />} />
+      <Route path="opsradar" element={<OpsRadar />} />
       <Route path="growth-payback" element={<ModuleStatus title="GrowthPayback" />} />
       <Route path="scenario-lab" element={<ModuleStatus title="Scenario Laboratory" />} />
       <Route path="copilot" element={<ModuleStatus title="Evidence Copilot" />} />

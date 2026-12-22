@@ -22,3 +22,12 @@
 - Auth middleware now checks that the account is still active as well as the session.
 - Local runtime test execution remains unavailable from this environment; use the Actions run for the exact commit.
 
+
+
+## 2026-12-22 — OpsRadar first committed vertical slice
+
+- Added a numbered PostgreSQL migration for append-only operational events and reviewable exception records.
+- Added tenant RLS and an immutable event trigger.
+- Added idempotent event intake, advisory-lock serialization by entity/correlation, 24-hour correlation lookup, deterministic rule findings, explainable review scores and human resolution audit records.
+- Added authenticated event/exception APIs, React OpsRadar page, unit tests and PostgreSQL-backed integration coverage.
+- OpsRadar awaits the Actions run for commit 9dc6ac9 before it can be called verified.

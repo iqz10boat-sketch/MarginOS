@@ -1,38 +1,26 @@
 # Test and Verification Report
 
-## Continuous integration scope
+## Baseline CI
 
-The GitHub Actions workflow is configured to provision PostgreSQL 16, create separate migration and application roles, apply the schema migration through the migrator role, run Node's unit and API integration tests, and build the React application.
+GitHub Actions run [51044450117](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51044450117) completed successfully on branch head `5d95381c6a4abd3e3b2acc23b08a2e2d5f89d851`.
 
-## Tests included
+- 12 tests passed; 0 failed; 0 skipped.
+- The run covered the original SpendGuard unit tests and PostgreSQL-backed API integration test.
+- Restricted PostgreSQL roles were created and migration `001_initial` was applied.
+- Static checks and the React/Vite production build succeeded.
 
-### Unit tests
-- Decimal half-up rounding.
-- Exact decimal line totals and large decimal values.
-- Decimal rejection of NaN and Infinity.
-- Rate-variance exposure calculation.
-- Tenant-owner, finance-reviewer and viewer permission checks.
+This baseline run did not include OpsRadar or other planned modules.
 
-### PostgreSQL-backed API integration tests
-- Tenant/workspace registration through Argon2id identity creation.
-- Vendor, PO, GRN and invoice writes against PostgreSQL.
-- Tax header/line consistency validation.
-- Reconciliation against accepted GRN quantity and PO unit rate.
-- Multiple invoice lines referencing the same PO line are aggregated before quantity matching.
-- Concurrent same-key reconciliation replay returns one result.
-- Duplicate invoice submission conflicts.
-- Tenant B cannot list tenant A vendors or read tenant A reconciliation evidence.
-- CSRF mismatch is rejected.
-- Refresh rotates credentials; reuse of a revoked refresh token revokes the session family.
+## OpsRadar tests added
+
+- Unit coverage: delay threshold, SLA severity, repeated-failure scoring and vehicle-idle threshold.
+- PostgreSQL-backed integration coverage: event ingestion, duplicate replay, conflicting source payload, correlation, tenant isolation, evidence retrieval, human resolution and append-only database enforcement.
+
+These are test sources until the latest branch commit receives a successful Actions run. Do not describe OpsRadar as CI-verified before that.
 
 ## Remaining validation
 
-- The integration suite does not yet cover every failure mode in the product brief.
-- Add tenant-isolation read/write/delete/export tests for every table and pooled-connection context-reuse tests.
-- Add reviewer concurrency and immutable audit mutation tests.
-- Add full UI browser tests, CSV import tests, worker retry/dead-letter tests, load tests, dependency audit and secret scanning.
+- Add broader tenant-isolation tests for read/write/update/delete and pooled-connection context reuse across all domains.
+- Add reviewer concurrency, import/worker retry and dead-letter tests.
+- Add browser E2E, load tests, dependency audit and secret scanning.
 - No performance, production readiness or security certification claims are made.
-
-## Verification discipline
-
-CI results should be checked against the exact commit SHA in the branch. A source test is not the same as an executed test; this report must be updated only from actual workflow results.

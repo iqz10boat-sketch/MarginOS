@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation + first SpendGuard vertical slice. Other modules are intentionally marked as planned until their complete data workflows and tests exist.
+> Current delivery status: foundation, SpendGuard and the first OpsRadar API/UI slice. OpsRadar remains pending its new CI run.
 
 ## Implemented in this branch
 
@@ -19,7 +19,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
-- Unit tests plus an opt-in PostgreSQL-backed API integration suite; CI provisions PostgreSQL and runs the migration and integration suite.
+- Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
 
 ## Requirements
 
@@ -36,7 +36,11 @@ The API container applies migrations using the separate migrator login before st
 
 In the initial local environment, ALLOW_SIGNUP=true permits the first workspace owner to register. Turn it off after workspace creation or before any shared deployment.
 
-## Seed a synthetic demo workspace\n\nSet `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters) in your local environment, enable self-registration only while creating the local demo owner, then run `npm run demo:seed`. It creates connected synthetic SpendGuard, Cost Intelligence, OpsRadar, GrowthPayback and Scenario Lab records and asks the registered Evidence Copilot questions through the real APIs. Use a dedicated local demo tenant; each run adds a new sample set. These records are not Rentomojo data or actual business outcomes. See `docs/DEMO_WALKTHROUGH.md`.\n\n## Run services directly
+## Seed a synthetic demo workspace
+
+Set `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters) in your local environment, enable self-registration only while creating the local demo owner, then run `npm run demo:seed`. It creates connected synthetic SpendGuard, Cost Intelligence, OpsRadar, GrowthPayback and Scenario Lab records and asks the registered Evidence Copilot questions through the real APIs. Use a dedicated local demo tenant; each run adds a new sample set. These records are not Rentomojo data or actual business outcomes. See `docs/DEMO_WALKTHROUGH.md`.
+
+## Run services directly
 
 1. Copy .env.example to .env and set secure local credentials.
 2. Run docker compose up -d postgres redis minio.
@@ -61,7 +65,7 @@ API requests use JSON. Authenticated requests send an Authorization: Bearer acce
 - npm run check
 - npm run build
 
-Set RUN_DB_INTEGRATION_TESTS=true to run the PostgreSQL-backed integration file outside CI. The database must be migrated first. The integration file is skipped by default so the pure unit tests can run without a live database.
+Set RUN_DB_INTEGRATION_TESTS=true to run the PostgreSQL-backed integration tests outside CI. Apply migrations first. Integration tests are skipped by default when no database is available.
 
 ## Data and customer claims
 
@@ -69,7 +73,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- Only the SpendGuard foundation/initial workflows are implemented. Cost Intelligence, OpsRadar, GrowthPayback, Scenario Lab, Evidence Copilot, imports, reports and user administration are not complete.
+- SpendGuard is the first completed vertical slice. OpsRadar now has a committed API/UI slice awaiting CI verification. Cost Intelligence, GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
