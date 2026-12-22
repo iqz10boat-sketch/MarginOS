@@ -49,3 +49,23 @@
 .ops-resolution textarea{flex:1;min-height:48px}
 .ops-resolution>div{display:flex;gap:7px}
 @media(max-width:760px){.ops-exception-head{gap:8px}.ops-score{min-width:58px}.ops-resolution{align-items:stretch;flex-direction:column}.ops-resolution>div{justify-content:flex-end}.ops-actions select{max-width:100px}.ops-meta{gap:8px}}
+
+.cost-form .cost-description{grid-column:1/-1}
+.cost-metric-content{padding:18px;display:flex;flex-direction:column;gap:18px}
+.cost-filter-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.cost-filter-form label{display:grid;gap:7px;color:#aabbd0;font-size:10px;font-weight:600}
+.cost-filter-form input,.cost-filter-form select{min-width:0;width:100%;border:1px solid #344a61;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:10px;font-size:10px}
+.cost-result{border:1px solid #355d58;border-radius:9px;padding:16px;background:linear-gradient(145deg,#132a30,#111f30)}
+.cost-result-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.cost-result-head h2{margin:5px 0;font-size:17px}
+.cost-result-head p{font-size:9px;margin:0}
+.cost-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2a444a;border:1px solid #2a444a;border-radius:8px;overflow:hidden;margin-top:15px}
+.cost-result-grid>div{padding:12px;background:#132530;display:flex;flex-direction:column;gap:6px}
+.cost-result-grid small{color:#7f9ca5;font-size:8px;letter-spacing:.1em}
+.cost-result-grid strong{color:#d9eee8;font-size:14px;font-variant-numeric:tabular-nums}
+.cost-contributors{margin-top:15px;color:#c5d7e2;font-size:10px}
+.cost-contributors>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #263b49;color:#91a7b7}
+.cost-contributors b{color:#ccdfdf;font-weight:600}
+.cost-formula{font-size:9px;line-height:1.65;margin:12px 0 0}
+.cost-history h3{font-size:12px;margin:0 0 10px}
+@media(max-width:760px){.cost-metric-content{padding:11px}.cost-filter-form{grid-template-columns:1fr 1fr}.cost-result-grid{grid-template-columns:1fr 1fr}.cost-result-head{flex-direction:column}}
