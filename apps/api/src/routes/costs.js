@@ -130,7 +130,7 @@ router.get("/budgets",requirePermission("cost.read"),asyncRoute(async(req,res)=>
   },req.auth.userId);
   ok(res,{...result,page,limit,pages:Math.ceil(result.total/limit)});
 }));
-router.post("/metrics/calculate",requirePermission("cost.read"),asyncRoute(async(req,res)=>{
+router.post("/metrics/calculate",requirePermission("cost.write"),asyncRoute(async(req,res)=>{
   const parsed=metricSchema.safeParse(req.body);
   if(!parsed.success)throw badRequest("Metric request validation failed",parsed.error.flatten());
   if(parsed.data.periodEnd<parsed.data.periodStart)throw badRequest("periodEnd must be on or after periodStart");

@@ -122,9 +122,11 @@ export async function createCostBudget(client,{tenantId,actorId,requestId,body})
   const result=await client.query(
     `INSERT INTO cost_budgets(tenant_id,city,activity_type,period_start,period_end,currency,planned_amount,created_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+     ON CONFLICT DO NOTHING
      RETURNING id,city,activity_type,period_start,period_end,currency,planned_amount::text,created_at`,
     [tenantId,body.city??null,body.activityType,body.periodStart,body.periodEnd,body.currency,body.plannedAmount,actorId]
   );
+  if(!result.rowCount)throw conflict("A budget already exists for this city, activity, period and currency");
   await writeAudit(client,{tenantId,actorId,action:"cost_budget.created",resourceType:"cost_budget",resourceId:result.rows[0].id,requestId,metadata:{activityType:body.activityType,currency:body.currency}});
   return result.rows[0];
 }
