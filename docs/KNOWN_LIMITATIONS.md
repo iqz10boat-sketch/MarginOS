@@ -13,7 +13,7 @@ This document tracks what is actually present in the repository. A planned scree
 | Multi-tenancy | Tenant-aware transaction helper, PostgreSQL RLS and server-side role/permission checks | Adversarial tenant-isolation matrix for all domains remains outstanding. |
 | SpendGuard | Vendor, PO, GRN and invoice workflows; partial receipts; decimal-safe validation; idempotent reconciliation; evidence-backed exceptions; human review and audit | Contract/rate-card lifecycle, credit notes, document ingestion and PO/GRN/invoice CSV adapters remain incomplete. |
 | OpsRadar | Normalized event ingestion, source idempotency, entity/correlation matching, deterministic failure/SLA/delay/idle rules, append-only event ledger, RLS, evidence and reviewer disposition | CI passed on 5d035ab9a7043130054a35da9d813b47b33afdf3. No predictive failure probability or automatic dispatch actions. |
-| Cost Intelligence | Source-identified activities, direct/shared cost records, completed-activity cost metric, budget comparison, immutable metric snapshots and React workflow | First release supports completed_activities allocation only. CI for commit f130fb659d465c7e2dffaa10b1ba50a793118e79 is pending. No FX conversion or causal cost analysis. |
+| Cost Intelligence | Source-identified activities, direct/shared cost records, completed-activity cost metric, budget comparison, immutable metric snapshots and React workflow | First release supports completed_activities allocation only. CI passed on commit aa252b748cd227f17a59c372ac6839486d56a5a5 (22 tests passed). No FX conversion or causal cost analysis. |
 | Synthetic demo script | Local SpendGuard-only seeder and walkthrough | Not run against a local stack; does not seed other modules. |
 
 ## Planned, not yet implemented
@@ -29,7 +29,7 @@ This document tracks what is actually present in the repository. A planned scree
 
 - Actions run 51044450117 passed the original SpendGuard baseline.
 - Actions run 51048494164 passed 17 tests (17 passed, 0 failed, 0 skipped), applied migration 002_opsradar and completed static checks/frontend build.
-- Cost Intelligence source and integration tests are committed at f130fb659d465c7e2dffaa10b1ba50a793118e79. Actions run 51049290410 is still running; do not call the Cost Intelligence slice CI-verified until it succeeds.
+- Cost Intelligence code commit f130fb659d465c7e2dffaa10b1ba50a793118e79 passed Actions run 51049290410 (21 tests). Hardening commit aa252b748cd227f17a59c372ac6839486d56a5a5 passed Actions run 51049844097 (22 tests, 0 failures, 0 skips), including cross-tenant metric isolation and immutable snapshot checks.
 
 ## Production readiness
 

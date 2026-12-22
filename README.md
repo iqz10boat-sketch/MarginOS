@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation and SpendGuard are verified; OpsRadar is CI-verified; Cost Intelligence has a complete first API/UI/data slice with CI verification pending.
+> Current delivery status: foundation and SpendGuard are verified; OpsRadar is CI-verified; Cost Intelligence has a complete first API/UI/data slice, CI-verified on commit aa252b748cd227f17a59c372ac6839486d56a5a5.
 
 ## Implemented in this branch
 
@@ -75,7 +75,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice with its latest CI run pending. GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.

@@ -40,3 +40,10 @@
 - Added exact-currency filtering, budget variance, category contributors and source ID lineage.
 - Added role-protected APIs, React workflows, unit tests and a PostgreSQL-backed integration test.
 - Commit f130fb659d465c7e2dffaa10b1ba50a793118e79; Actions run 51049290410 pending.
+
+## 2026-12-22 — Cost Intelligence hardening and CI verification
+
+- Metric snapshot calculation now requires cost.write, not the read permission.
+- Concurrent budget duplicates return a domain conflict rather than a raw database error.
+- Expanded integration coverage for conflicting source IDs, budget duplication, cross-tenant metric reads and database-enforced immutable snapshots.
+- GitHub Actions run 51049844097 passed 22 tests, 0 failed, 0 skipped, plus migrations, static checks and the production web build.

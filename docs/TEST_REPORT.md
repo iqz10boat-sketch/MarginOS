@@ -19,7 +19,7 @@ Source tests added at commit f130fb659d465c7e2dffaa10b1ba50a793118e79.
 
 - Unit tests cover exact currency inclusion, completed-only denominator, budget variance, foreign-currency exclusion and zero-denominator handling.
 - PostgreSQL integration covers activity creation, direct/shared cost ingestion, idempotent replay, budget creation and persisted metric lineage.
-- GitHub Actions run 51049290410 is pending. Do not call this slice verified until the run passes.
+- Actions run 51049290410 passed 21 tests on the initial implementation. Hardening commit aa252b748cd227f17a59c372ac6839486d56a5a5 passed Actions run 51049844097: 22 passed, 0 failed, 0 skipped. The current run applied migration 003_cost_intelligence, checked cross-tenant metric isolation and immutable-snapshot enforcement, then passed static checks and the frontend production build.
 
 ## Remaining validation
 
