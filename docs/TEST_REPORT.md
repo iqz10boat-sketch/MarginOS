@@ -1,26 +1,28 @@
 # Test and Verification Report
 
-## Baseline CI
+## Foundation and SpendGuard
 
-GitHub Actions run [51044450117](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51044450117) completed successfully on branch head `5d95381c6a4abd3e3b2acc23b08a2e2d5f89d851`.
+GitHub Actions run 51044450117 passed on the original baseline. It ran 12 tests with no failures or skips, applied migration 001_initial, then completed static checks and the frontend build.
 
-- 12 tests passed; 0 failed; 0 skipped.
-- The run covered the original SpendGuard unit tests and PostgreSQL-backed API integration test.
-- Restricted PostgreSQL roles were created and migration `001_initial` was applied.
-- Static checks and the React/Vite production build succeeded.
+## OpsRadar
 
-This baseline run did not include OpsRadar or other planned modules.
+GitHub Actions run 51048494164 passed on commit 5d035ab9a7043130054a35da9d813b47b33afdf3.
 
-## OpsRadar tests added
+- 17 tests passed; 0 failed; 0 skipped.
+- Applied migration 002_opsradar.
+- PostgreSQL integration exercised event ingestion, duplicate replay, conflicting source payload, correlation, tenant isolation, evidence, human resolution and append-only enforcement.
+- Static checks and the React production build passed.
 
-- Unit coverage: delay threshold, SLA severity, repeated-failure scoring and vehicle-idle threshold.
-- PostgreSQL-backed integration coverage: event ingestion, duplicate replay, conflicting source payload, correlation, tenant isolation, evidence retrieval, human resolution and append-only database enforcement.
+## Cost Intelligence
 
-These are test sources until the latest branch commit receives a successful Actions run. Do not describe OpsRadar as CI-verified before that.
+Source tests added at commit f130fb659d465c7e2dffaa10b1ba50a793118e79.
+
+- Unit tests cover exact currency inclusion, completed-only denominator, budget variance, foreign-currency exclusion and zero-denominator handling.
+- PostgreSQL integration covers activity creation, direct/shared cost ingestion, idempotent replay, budget creation and persisted metric lineage.
+- GitHub Actions run 51049290410 is pending. Do not call this slice verified until the run passes.
 
 ## Remaining validation
 
-- Add broader tenant-isolation tests for read/write/update/delete and pooled-connection context reuse across all domains.
-- Add reviewer concurrency, import/worker retry and dead-letter tests.
-- Add browser E2E, load tests, dependency audit and secret scanning.
-- No performance, production readiness or security certification claims are made.
+- Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
+- Reviewer concurrency, worker retry/dead-letter, CSV parser, browser E2E, load, dependency and secret-scanning tests.
+- No performance, production-readiness or security-certification claims are made.

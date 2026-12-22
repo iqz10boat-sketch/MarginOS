@@ -36,3 +36,26 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 ## Not yet exposed
 
 Contracts/rates CRUD, imports, cost, operations events, growth/cohorts, scenarios, reports, audit querying, Copilot tools and user administration are not yet API-complete.
+
+## Cost Intelligence
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | /costs/activities | cost.write | Ingest a source-identified activity |
+| GET | /costs/activities | cost.read | List tenant activities |
+| POST | /costs/records | cost.write | Ingest a direct or shared cost record |
+| GET | /costs/records | cost.read | List tenant cost records |
+| POST | /costs/budgets | cost.write | Create a planned cost baseline |
+| GET | /costs/budgets | cost.read | List budget baselines |
+| POST | /costs/metrics/calculate | cost.read | Calculate and persist a cost metric snapshot |
+| GET | /costs/metrics/runs | cost.read | List saved metric runs |
+| GET | /costs/metrics/runs/:runId | cost.read | Retrieve a saved metric snapshot |
+
+### Cost metric semantics
+
+- Cost per completed activity = selected direct cost plus selected shared cost pools divided by activity records with completed status and completion timestamp inside the selected period.
+- Failed, cancelled and in-progress activity records do not enter the denominator.
+- Direct costs must reference an activity; city/warehouse/vendor dimensions are checked against and inherited from the linked activity when present.
+- Shared cost pools must declare the supported allocation basis `completed_activities`.
+- Exact currency matches only. Other currencies are counted as excluded; no FX conversion occurs.
+- Metric runs store formula version, dimensions and source record IDs in an immutable snapshot.

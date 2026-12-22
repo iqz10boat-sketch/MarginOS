@@ -31,3 +31,12 @@
 - Added idempotent event intake, advisory-lock serialization by entity/correlation, 24-hour correlation lookup, deterministic rule findings, explainable review scores and human resolution audit records.
 - Added authenticated event/exception APIs, React OpsRadar page, unit tests and PostgreSQL-backed integration coverage.
 - OpsRadar awaits the Actions run for commit 9dc6ac9 before it can be called verified.
+
+## 2026-12-22 — Cost Intelligence first functional vertical slice
+
+- Added tenant-RLS tables for operational activities, direct/shared costs, budgets and immutable metric snapshots.
+- Added source-key idempotency with payload conflict detection for activity and cost records.
+- Added decimal-safe cost-per-completed-activity calculations with an explicit completed-only denominator.
+- Added exact-currency filtering, budget variance, category contributors and source ID lineage.
+- Added role-protected APIs, React workflows, unit tests and a PostgreSQL-backed integration test.
+- Commit f130fb659d465c7e2dffaa10b1ba50a793118e79; Actions run 51049290410 pending.

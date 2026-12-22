@@ -26,3 +26,11 @@
 ## Money and precision
 
 Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The API passes decimal strings and uses decimal.js for calculations. The initial rounding policy is ROUND_HALF_UP at the presentation/storage boundary; formulas and denominator policies must be expanded per metric as additional modules are delivered.
+
+## Cost Intelligence
+
+- `cost_activities` stores source-identified operating activity outcomes, timestamps and operating dimensions; tenant/vendor references are composite.
+- `cost_records` stores source-identified direct or shared cost entries. Direct cost rows reference an activity; shared pools require the declared completed-activity allocation basis.
+- `cost_budgets` stores planned cost baselines by city, activity, period and currency. Partial unique indexes handle city-specific and all-city baselines.
+- `cost_metric_runs` stores formula-versioned results and included/excluded source lineage. Metric runs are immutable by database trigger.
+- All Cost Intelligence tables use ENABLE/FORCE ROW LEVEL SECURITY with transaction-local tenant scope.

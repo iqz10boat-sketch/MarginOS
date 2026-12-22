@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation, SpendGuard and the first OpsRadar API/UI slice. OpsRadar remains pending its new CI run.
+> Current delivery status: foundation and SpendGuard are verified; OpsRadar is CI-verified; Cost Intelligence has a complete first API/UI/data slice with CI verification pending.
 
 ## Implemented in this branch
 
@@ -17,6 +17,8 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Vendor, purchase order, goods receipt and invoice creation/list APIs.
 - Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
+- OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
+- Cost Intelligence activity/cost/budget workflows and saved decimal-safe cost-per-completed-activity snapshots with source lineage.
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
@@ -36,9 +38,9 @@ The API container applies migrations using the separate migrator login before st
 
 In the initial local environment, ALLOW_SIGNUP=true permits the first workspace owner to register. Turn it off after workspace creation or before any shared deployment.
 
-## Seed a synthetic demo workspace
+## Seed a local SpendGuard demo
 
-Set `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters) in your local environment, enable self-registration only while creating the local demo owner, then run `npm run demo:seed`. It creates connected synthetic SpendGuard, Cost Intelligence, OpsRadar, GrowthPayback and Scenario Lab records and asks the registered Evidence Copilot questions through the real APIs. Use a dedicated local demo tenant; each run adds a new sample set. These records are not Rentomojo data or actual business outcomes. See `docs/DEMO_WALKTHROUGH.md`.
+Create a local workspace owner while self-registration is enabled. Set `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters), then run `npm run demo:seed`. The seeder creates only synthetic SpendGuard vendor, PO, partial GRN, invoice and reconciliation records. It does not seed OpsRadar, Cost Intelligence or the other planned modules. Use a dedicated local demo workspace; these records are not Rentomojo data or actual business outcomes. See `docs/DEMO_WALKTHROUGH.md`.
 
 ## Run services directly
 
@@ -73,7 +75,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first completed vertical slice. OpsRadar now has a committed API/UI slice awaiting CI verification. Cost Intelligence, GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice with its latest CI run pending. GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
