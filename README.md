@@ -1,5 +1,78 @@
 # MarginOS
 
-Growth, Operations & Financial Decision Intelligence Platform.
+**Growth, Operations & Financial Decision Intelligence Platform**
 
-Initial repository bootstrap. Product implementation is developed on `feature/marginos-foundation`.
+MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
+
+> Current delivery status: foundation + first SpendGuard vertical slice. Other modules are intentionally marked as planned until their complete data workflows and tests exist.
+
+## Implemented in this branch
+
+- JavaScript ES modules, Node.js 22, Express API and React/Vite frontend.
+- PostgreSQL schema with tenant-aware constraints, Row-Level Security and an initial migration.
+- Separate PostgreSQL migration and application logins; the runtime API role is configured as a non-superuser and NOBYPASSRLS.
+- Argon2id password hashing, short-lived access JWTs, hashed refresh tokens, rotation, reuse-family revocation and HttpOnly refresh cookies.
+- Server-side role permissions and transaction-local tenant context.
+- Append-only audit events for implemented identity and SpendGuard actions.
+- Vendor, purchase order, goods receipt and invoice creation/list APIs.
+- Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
+- Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
+- React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
+- Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
+- Unit tests plus an opt-in PostgreSQL-backed API integration suite; CI provisions PostgreSQL and runs the migration and integration suite.
+
+## Requirements
+
+Docker Engine/Desktop with Compose v2, or Node.js 22 and PostgreSQL 16. Copy .env.example to .env and replace the development credentials and JWT secret before starting.
+
+## Run locally with Docker
+
+1. Copy .env.example to .env.
+2. Set JWT_ACCESS_SECRET, POSTGRES_ADMIN_PASSWORD, MARGINOS_APP_PASSWORD and MARGINOS_MIGRATOR_PASSWORD to unique local values.
+3. Run: docker compose up --build
+4. Open http://localhost:5173. API health is available at http://localhost:4000/health/live and /health/ready.
+
+The API container applies migrations using the separate migrator login before starting. The API connects as marginos_app, configured as NOSUPERUSER and NOBYPASSRLS. The Postgres bootstrap script creates the two logins on a fresh database volume. If an earlier local volume exists from a different schema bootstrap, review it before reinitialising; docker compose down -v deletes local database data.
+
+In the initial local environment, ALLOW_SIGNUP=true permits the first workspace owner to register. Turn it off after workspace creation or before any shared deployment.
+
+## Run services directly
+
+1. Copy .env.example to .env and set secure local credentials.
+2. Run docker compose up -d postgres redis minio.
+3. Run npm install, then npm run migrate, then npm run dev.
+
+Vite proxies /api to http://localhost:4000 by default. WEB_ORIGIN must match the browser origin exactly.
+
+## SpendGuard workflow
+
+1. Register a workspace owner from the login screen.
+2. Add a vendor in SpendGuard.
+3. Create purchase orders, goods receipts and invoices through the documented API.
+4. Reconcile an invoice using an Idempotency-Key header.
+5. Inspect exception evidence and resolve exceptions using a reviewer-authorised request.
+
+API requests use JSON. Authenticated requests send an Authorization: Bearer access token header. Refresh tokens are never returned to JavaScript; they are stored in an HttpOnly cookie. Refresh/logout operations require the CSRF cookie value in X-CSRF-Token.
+
+## Key commands
+
+- npm run migrate
+- npm test
+- npm run check
+- npm run build
+
+Set RUN_DB_INTEGRATION_TESTS=true to run the PostgreSQL-backed integration file outside CI. The database must be migrated first. The integration file is skipped by default so the pure unit tests can run without a live database.
+
+## Data and customer claims
+
+No Rentomojo private data is included or accessed. No synthetic dataset or integration with Rentomojo has been delivered in this milestone. Do not present MarginOS output as Rentomojo performance, confirmed savings, fraud detection or a validated customer outcome without authorised source data and a measured baseline.
+
+## Current limitations
+
+- Only the SpendGuard foundation/initial workflows are implemented. Cost Intelligence, OpsRadar, GrowthPayback, Scenario Lab, Evidence Copilot, imports, reports and user administration are not complete.
+- Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
+- CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
+- The background worker starts and processes a health/ping job only; business jobs are not wired yet.
+- The CI integration suite covers key core paths, but complete browser E2E, extensive concurrency/failure-path, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
+
+See docs/IMPLEMENTATION_PLAN.md for the delivery sequence and docs/DEVELOPMENT_LOG.md for changes made to date.

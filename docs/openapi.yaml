@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: MarginOS API
+  version: 1.0.0
+  description: Initial authentication and SpendGuard API contract. Features marked planned are not exposed.
+servers:
+  - url: http://localhost:4000/api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+    SuccessEnvelope:
+      type: object
+      properties:
+        data: {}
+        requestId: { type: string }
+paths:
+  /auth/register:
+    post:
+      security: []
+      summary: Create a tenant and its first owner (controlled local signup)
+      responses:
+        '201': { description: Workspace created }
+        '400': { description: Validation error }
+        '403': { description: Signup disabled }
+        '409': { description: Email already exists }
+  /auth/login:
+    post:
+      security: []
+      summary: Authenticate and create a refresh session
+      responses:
+        '200': { description: Authenticated; refresh cookie is HttpOnly }
+        '401': { description: Invalid credentials }
+        '429': { description: Login rate limit reached }
+  /auth/refresh:
+    post:
+      security: []
+      summary: Rotate refresh token; requires CSRF cookie/header and Origin validation
+      responses:
+        '200': { description: Access token refreshed }
+        '401': { description: Refresh session invalid, expired or reused }
+        '403': { description: CSRF or Origin validation failed }
+  /auth/logout:
+    post:
+      security: []
+      summary: Revoke current refresh session; requires CSRF cookie/header
+      responses:
+        '200': { description: Session revoked }
+  /auth/me:
+    get:
+      summary: Get current user and tenant role
+      responses:
+        '200': { description: Current identity }
+        '401': { description: Missing or expired session }
+  /vendors:
+    get:
+      summary: List tenant vendors
+      responses:
+        '200': { description: Paginated vendor records }
+    post:
+      summary: Create vendor
+      responses:
+        '201': { description: Vendor created }
+        '400': { description: Validation failure }
+  /purchase-orders:
+    get:
+      summary: List tenant purchase orders
+      responses:
+        '200': { description: Paginated purchase orders }
+    post:
+      summary: Create purchase order and its lines
+      responses:
+        '201': { description: Purchase order created }
+  /goods-received:
+    get:
+      summary: List goods receipts
+      responses:
+        '200': { description: Paginated receipt records }
+    post:
+      summary: Record a goods receipt and accepted/rejected quantities
+      responses:
+        '201': { description: Goods receipt created }
+  /invoices:
+    get:
+      summary: List invoices and reconciliation exception counts
+      responses:
+        '200': { description: Paginated invoice records }
+    post:
+      summary: Submit invoice with PO line references
+      responses:
+        '201': { description: Invoice submitted }
+        '409': { description: Duplicate vendor invoice number }
+  /invoices/{invoiceId}/reconcile:
+    post:
+      parameters:
+        - in: path
+          name: invoiceId
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      summary: Reconcile invoice against PO rate and accepted receipt quantities
+      responses:
+        '201': { description: Reconciliation result with evidence-backed exceptions }
+        '409': { description: Idempotency key conflict }
+  /reconciliations/{runId}:
+    get:
+      parameters:
+        - in: path
+          name: runId
+          required: true
+          schema: { type: string, format: uuid }
+      summary: Get a reconciliation run and exception evidence
+      responses:
+        '200': { description: Reconciliation detail }
+  /reconciliation-exceptions/{exceptionId}/resolve:
+    post:
+      parameters:
+        - in: path
+          name: exceptionId
+          required: true
+          schema: { type: string, format: uuid }
+      summary: Resolve or accept the risk of an open exception with a review note
+      responses:
+        '200': { description: Review recorded }
+        '404': { description: Open exception not found }

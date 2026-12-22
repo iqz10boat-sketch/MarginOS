@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: marginos
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d marginos"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      WEB_ORIGIN: http://localhost:5173
+      DATABASE_URL: postgres://marginos_app:marginos_app_test@localhost:5432/marginos
+      MIGRATION_DATABASE_URL: postgres://marginos_migrator:marginos_migrator_test@localhost:5432/marginos
+      JWT_ACCESS_SECRET: github-actions-test-secret-at-least-32-characters
+      COOKIE_SECURE: "false"
+      ALLOW_SIGNUP: "true"
+      RUN_DB_INTEGRATION_TESTS: "true"
+      PGHOST: localhost
+      PGPORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_DB: marginos
+      PGPASSWORD: postgres_test_only
+      MARGINOS_APP_PASSWORD: marginos_app_test
+      MARGINOS_MIGRATOR_PASSWORD: marginos_migrator_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Install dependencies
+        run: npm install
+      - name: Create restricted database roles
+        run: sh infrastructure/postgres/00-create-roles.sh
+      - name: Apply database migrations as migrator
+        run: npm run migrate
+      - name: API unit and PostgreSQL integration tests
+        run: npm test
+      - name: Static checks and frontend production build
+        run: npm run check
