@@ -104,11 +104,11 @@ export async function rotateRefreshToken({ refreshToken, csrfCookie, csrfHeader 
     const nextRefreshToken = newOpaqueToken();
     const nextCsrfToken = newOpaqueToken();
     const nextSessionId = randomUUID();
-    await client.query("UPDATE sessions SET revoked_at=now(),replaced_by=$2 WHERE id=$1", [current.id, nextSessionId]);
     await client.query(
       "INSERT INTO sessions (id,tenant_id,user_id,family_id,refresh_token_hash,csrf_token_hash,expires_at) VALUES ($1,$2,$3,$4,$5,$6,now()+($7::int*interval '1 day'))",
       [nextSessionId, current.tenant_id, current.user_id, current.family_id, sha256(nextRefreshToken), sha256(nextCsrfToken), env.REFRESH_TOKEN_TTL_DAYS]
     );
+    await client.query("UPDATE sessions SET revoked_at=now(),replaced_by=$2 WHERE id=$1", [current.id, nextSessionId]);
     await client.query("COMMIT");
     rotated = { current, nextRefreshToken, nextCsrfToken, nextSessionId };
   } catch (error) {
