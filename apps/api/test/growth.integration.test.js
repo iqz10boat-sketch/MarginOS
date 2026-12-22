@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {once} from "node:events";
+test("GrowthPayback stores pseudonymous acquisition data and calculates cohort economics",{
+ skip:process.env.RUN_DB_INTEGRATION_TESTS!=="true"
+},async(t)=>{
+ const {createApp}=await import("../src/app.js");
+ const {pool,withTenant}=await import("../src/db/pool.js");
+ const server=createApp().listen(0,"127.0.0.1");await once(server,"listening");
+ const base="http://127.0.0.1:"+server.address().port;
+ t.after(async()=>{await new Promise(resolve=>server.close(resolve));await pool.end();});
+ async function call(path,{method="GET",body,token}={}){
+  const headers=new Headers();if(token)headers.set("Authorization","Bearer "+token);
+  if(body!==undefined)headers.set("Content-Type","application/json");
+  const response=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  return {status:response.status,payload:await response.json().catch(()=>({}))};
+ }
+ const registration=await call("/api/v1/auth/register",{method:"POST",body:{
+  organisationName:"GrowthPayback Test",email:"growth-"+randomUUID()+"@example.test",password:"Test-password-2026-strong"
+ }});
+ assert.equal(registration.status,201,JSON.stringify(registration.payload));const owner=registration.payload.data;
+ const channel=await call("/api/v1/growth/channels",{method:"POST",token:owner.accessToken,body:{channelCode:"paid-search",name:"Paid Search"}});
+ assert.equal(channel.status,201,JSON.stringify(channel.payload));
+ const campaign=await call("/api/v1/growth/campaigns",{method:"POST",token:owner.accessToken,body:{channelId:channel.payload.data.id,campaignCode:"winter-cohort",name:"Winter Acquisition"}});
+ assert.equal(campaign.status,201,JSON.stringify(campaign.payload));const campaignId=campaign.payload.data.id;
+ const spendBody={campaignId,sourceSystem:"growth-test",sourceRecordId:"spend-"+randomUUID(),occurredOn:"2026-12-05",amount:"1000.00",currency:"INR",city:"Hyderabad"};
+ const spend=await call("/api/v1/growth/spend",{method:"POST",token:owner.accessToken,body:spendBody});
+ assert.equal(spend.status,201,JSON.stringify(spend.payload));
+ const replay=await call("/api/v1/growth/spend",{method:"POST",token:owner.accessToken,body:spendBody});
+ assert.equal(replay.status,200);assert.equal(replay.payload.data.duplicate,true);
+ const altered=await call("/api/v1/growth/spend",{method:"POST",token:owner.accessToken,body:{...spendBody,amount:"1001.00"}});
+ assert.equal(altered.status,409);
+ const acquisitions=[];
+ for(let i=0;i<4;i++){
+  const result=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
+   pseudonymousCustomerKey:"pseudo-"+randomUUID(),sourceSystem:"growth-test",sourceRecordId:"acq-"+i+"-"+randomUUID(),
+   acquiredAt:"2026-12-0"+(6+i),city:"Hyderabad",productCategory:"rental",attributionMethod:"last_touch",
+   attributions:[{campaignId,weight:"1.00000000"}]
+  }});
+  assert.equal(result.status,201,JSON.stringify(result.payload));acquisitions.push(result.payload.data.acquisition);
+ }
+ const invalid=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
+  pseudonymousCustomerKey:"pseudo-invalid-key",sourceSystem:"growth-test",sourceRecordId:"bad-"+randomUUID(),
+  acquiredAt:"2026-12-20",attributionMethod:"manual",attributions:[{campaignId,weight:"0.50000000"}]
+ }});
+ assert.equal(invalid.status,400);
+ for(const row of [
+  {i:0,revenue:"2000.00",cost:"1000.00",currency:"INR",status:"active"},
+  {i:1,revenue:"500.00",cost:"600.00",currency:"INR",status:"cancelled"},
+  {i:3,revenue:"3000.00",cost:"1000.00",currency:"USD",status:"active"}
+ ]){
+  const result=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:{
+   acquisitionId:acquisitions[row.i].id,sourceSystem:"subscription-export",sourceRecordId:"econ-"+row.i+"-"+randomUUID(),
+   monthStart:"2027-01-01",subscriptionRevenue:row.revenue,variableCosts:row.cost,currency:row.currency,status:row.status
+  }});
+  assert.equal(result.status,201,JSON.stringify(result.payload));
+ }
+ const metric=await call("/api/v1/growth/metrics/calculate",{method:"POST",token:owner.accessToken,body:{
+  campaignId,acquisitionPeriodStart:"2026-12-01",acquisitionPeriodEnd:"2026-12-31",
+  contributionMonth:"2027-01-01",currency:"INR",city:"Hyderabad"
+ }});
+ assert.equal(metric.status,201,JSON.stringify(metric.payload));
+ assert.equal(metric.payload.data.acquiredCustomerEquivalents,"4.00000000");
+ assert.equal(metric.payload.data.customerAcquisitionCost,"250.0000");
+ assert.equal(metric.payload.data.weightedMonthlyContribution,"900.00");
+ assert.equal(metric.payload.data.monthlyContributionPerActiveCustomer,"1000.0000");
+ assert.equal(metric.payload.data.cacPaybackMonths,"0.2500");
+ assert.equal(metric.payload.data.recordedRetentionRate,"50.0000");
+ assert.equal(metric.payload.data.monthlyEconomicsCoverageRate,"50.0000");
+ assert.equal(metric.payload.data.missingEconomicsEquivalents,"1.00000000");
+ assert.equal(metric.payload.data.foreignCurrencyEconomicsRecordCount,1);
+ const other=await call("/api/v1/auth/register",{method:"POST",body:{organisationName:"Other",email:"other-"+randomUUID()+"@example.test",password:"Test-password-2026-strong"}});
+ assert.equal(other.status,201);
+ const hidden=await call("/api/v1/growth/metrics/runs/"+metric.payload.data.id,{token:other.payload.data.accessToken});
+ assert.equal(hidden.status,404);
+ await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+  "UPDATE growth_metric_runs SET attributed_spend=0 WHERE tenant_id=$1 AND id=$2",[owner.tenant.id,metric.payload.data.id]
+ ),owner.user.id),/immutable snapshots/);
+});

@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.js";
 import spendGuardRoutes from "./routes/spendguard.js";
 import opsRadarRoutes from "./routes/opsradar.js";
 import costRoutes from "./routes/costs.js";
+import growthRoutes from "./routes/growth.js";
 import { pool } from "./db/pool.js";
 
 export const logger = pino({
@@ -47,6 +48,7 @@ export function createApp() {
   app.use("/api/v1", spendGuardRoutes);
   app.use("/api/v1/operations", opsRadarRoutes);
   app.use("/api/v1/costs", costRoutes);
+  app.use("/api/v1/growth", growthRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
