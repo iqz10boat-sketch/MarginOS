@@ -11,7 +11,7 @@ export async function authenticate(req, _res, next) {
     const claims = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ["HS256"], issuer: "marginos-api", audience: "marginos-web" });
     if (!claims.sub || !claims.tid || !claims.sid) throw unauthorized();
     const sessionResult = await pool.query(
-      "SELECT id FROM sessions WHERE id=$1 AND user_id=$2 AND tenant_id=$3 AND revoked_at IS NULL AND expires_at>now()",
+      "SELECT s.id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=$1 AND s.user_id=$2 AND s.tenant_id=$3 AND s.revoked_at IS NULL AND s.expires_at>now() AND u.status='active'",
       [claims.sid, claims.sub, claims.tid]
     );
     if (sessionResult.rowCount !== 1) throw unauthorized("Session expired or revoked");

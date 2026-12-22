@@ -56,6 +56,7 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
 
   const ownerA = await register("A");
   const ownerB = await register("B");
+  let tenantAReconciliationId = null;
 
   await t.test("creates a complete evidence-backed reconciliation and replays idempotently", async () => {
     const vendorResponse = await call("/api/v1/vendors", {
@@ -89,8 +90,18 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
       vendorId, purchaseOrderId, invoiceNumber: "INV-" + randomUUID().slice(0, 8),
       invoiceDate: "2026-12-02", currency: "INR", subtotal: "630.00",
       taxTotal: "0.00", additionalCharges: "0.00", totalAmount: "630.00",
-      lines: [{ purchaseOrderLineId, description: "Completed delivery service", quantity: "6.0000", unitPrice: "105.0000", taxAmount: "0.00" }]
+      lines: [
+        { purchaseOrderLineId, description: "Completed delivery service — part 1", quantity: "3.0000", unitPrice: "105.0000", taxAmount: "0.00" },
+        { purchaseOrderLineId, description: "Completed delivery service — part 2", quantity: "3.0000", unitPrice: "105.0000", taxAmount: "0.00" }
+      ]
     };
+    const badTaxInvoice = await call("/api/v1/invoices", {
+      method: "POST", token: ownerA.token,
+      body: { ...invoiceBody, invoiceNumber: "INV-TAX-" + randomUUID().slice(0, 8), taxTotal: "1.00", totalAmount: "631.00" }
+    });
+    assert.equal(badTaxInvoice.status, 400);
+    assert.match(badTaxInvoice.payload.error.message, /tax total/i);
+
     const invoiceResponse = await call("/api/v1/invoices", { method: "POST", token: ownerA.token, body: invoiceBody });
     assert.equal(invoiceResponse.status, 201, JSON.stringify(invoiceResponse.payload));
     const invoiceId = invoiceResponse.payload.data.id;
@@ -103,6 +114,7 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
     assert.equal(first.status, 201, JSON.stringify(first.payload));
     assert.equal(replay.status, 201, JSON.stringify(replay.payload));
     assert.equal(first.payload.data.id, replay.payload.data.id);
+    tenantAReconciliationId = first.payload.data.id;
     assert.equal(first.payload.data.status, "needs_review");
     assert.ok(first.payload.data.exceptions.some((item) => item.code === "RATE_MISMATCH"));
     assert.ok(first.payload.data.exceptions.some((item) => item.code === "QUANTITY_EXCEEDS_ACCEPTED"));
@@ -122,6 +134,9 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
     assert.ok(listA.payload.data.total >= 1);
     assert.equal(listB.status, 200);
     assert.equal(listB.payload.data.total, 0);
+    assert.ok(tenantAReconciliationId);
+    const foreignReconciliation = await call("/api/v1/reconciliations/" + tenantAReconciliationId, { token: ownerB.token });
+    assert.equal(foreignReconciliation.status, 404);
   });
 
   await t.test("rotates refresh cookies and revokes a family on token reuse", async () => {
@@ -129,6 +144,13 @@ test("PostgreSQL-backed SpendGuard workflows preserve tenant isolation and idemp
     const oldCookies = ownerA.cookies;
     assert.ok(oldCookies.marginos_refresh);
     assert.ok(oldCookies.marginos_csrf);
+
+    const invalidCsrf = await call("/api/v1/auth/refresh", {
+      method: "POST",
+      headers: { Origin: origin, "X-CSRF-Token": "not-the-csrf-token" },
+      cookies: oldCookies
+    });
+    assert.equal(invalidCsrf.status, 403);
 
     const rotated = await call("/api/v1/auth/refresh", {
       method: "POST",

@@ -1,25 +1,38 @@
 # Test and Verification Report
 
-## Current status
+## Continuous integration scope
 
-**Not executed in this repository session.** GitHub file and branch operations were available, but no local Node.js/PostgreSQL runtime was available through the connected workflow.
+The GitHub Actions workflow is configured to provision PostgreSQL 16, create separate migration and application roles, apply the schema migration through the migrator role, run Node's unit and API integration tests, and build the React application.
 
-## Test source included
+## Tests included
 
-- Decimal rounding and exact arithmetic unit tests.
-- Large decimal value handling tests.
-- Static syntax checks for API entry points and route files.
-- Frontend production build configured in CI.
+### Unit tests
+- Decimal half-up rounding.
+- Exact decimal line totals and large decimal values.
+- Decimal rejection of NaN and Infinity.
+- Rate-variance exposure calculation.
+- Tenant-owner, finance-reviewer and viewer permission checks.
 
-## Required before calling this milestone verified
+### PostgreSQL-backed API integration tests
+- Tenant/workspace registration through Argon2id identity creation.
+- Vendor, PO, GRN and invoice writes against PostgreSQL.
+- Tax header/line consistency validation.
+- Reconciliation against accepted GRN quantity and PO unit rate.
+- Multiple invoice lines referencing the same PO line are aggregated before quantity matching.
+- Concurrent same-key reconciliation replay returns one result.
+- Duplicate invoice submission conflicts.
+- Tenant B cannot list tenant A vendors or read tenant A reconciliation evidence.
+- CSRF mismatch is rejected.
+- Refresh rotates credentials; reuse of a revoked refresh token revokes the session family.
 
-1. Run npm install and npm test.
-2. Run npm run check and npm run build.
-3. Start Docker Compose and apply migrations against PostgreSQL 16.
-4. Test tenant A cannot read/update/delete tenant B records, including with reused pooled connections.
-5. Test refresh rotation, family reuse detection, CSRF mismatch, session revocation and stale access tokens.
-6. Test concurrent same-key reconciliation, different-payload idempotency conflict and duplicate vendor invoice submissions.
-7. Test multiple GRNs, partial receipts, multiple invoices per PO line, duplicate receipt deliveries, quantity/rate/tax/total mismatches and reviewer concurrency.
-8. Run browser E2E, dependency audit, secret scan and load tests; record actual numbers.
+## Remaining validation
 
-No test counts, performance figures or security-scan outcomes are claimed by this report.
+- The integration suite does not yet cover every failure mode in the product brief.
+- Add tenant-isolation read/write/delete/export tests for every table and pooled-connection context-reuse tests.
+- Add reviewer concurrency and immutable audit mutation tests.
+- Add full UI browser tests, CSV import tests, worker retry/dead-letter tests, load tests, dependency audit and secret scanning.
+- No performance, production readiness or security certification claims are made.
+
+## Verification discipline
+
+CI results should be checked against the exact commit SHA in the branch. A source test is not the same as an executed test; this report must be updated only from actual workflow results.

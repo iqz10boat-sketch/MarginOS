@@ -10,15 +10,16 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 
 - JavaScript ES modules, Node.js 22, Express API and React/Vite frontend.
 - PostgreSQL schema with tenant-aware constraints, Row-Level Security and an initial migration.
-- Separate PostgreSQL migration and application logins; the app login is configured as a non-superuser and NOBYPASSRLS.
+- Separate PostgreSQL migration and application logins; the runtime API role is configured as a non-superuser and NOBYPASSRLS.
 - Argon2id password hashing, short-lived access JWTs, hashed refresh tokens, rotation, reuse-family revocation and HttpOnly refresh cookies.
 - Server-side role permissions and transaction-local tenant context.
 - Append-only audit events for implemented identity and SpendGuard actions.
 - Vendor, purchase order, goods receipt and invoice creation/list APIs.
-- Decimal-safe invoice totals and an idempotent reconciliation command with rate, accepted-quantity, currency and header-total checks.
+- Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - React workspace shell and SpendGuard record views.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
+- Unit tests plus an opt-in PostgreSQL-backed API integration suite; CI provisions PostgreSQL and runs the migration and integration suite.
 
 ## Requirements
 
@@ -31,7 +32,7 @@ Docker Engine/Desktop with Compose v2, or Node.js 22 and PostgreSQL 16. Copy .en
 3. Run: docker compose up --build
 4. Open http://localhost:5173. API health is available at http://localhost:4000/health/live and /health/ready.
 
-The API container applies migrations using the separate migrator login before starting. The API connects as marginos_app, which is configured as NOSUPERUSER and NOBYPASSRLS. The Postgres bootstrap script creates the two logins on a fresh database volume. If an earlier local volume exists from a different schema bootstrap, review it before reinitialising; docker compose down -v deletes local database data.
+The API container applies migrations using the separate migrator login before starting. The API connects as marginos_app, configured as NOSUPERUSER and NOBYPASSRLS. The Postgres bootstrap script creates the two logins on a fresh database volume. If an earlier local volume exists from a different schema bootstrap, review it before reinitialising; docker compose down -v deletes local database data.
 
 In the initial local environment, ALLOW_SIGNUP=true permits the first workspace owner to register. Turn it off after workspace creation or before any shared deployment.
 
@@ -60,6 +61,8 @@ API requests use JSON. Authenticated requests send an Authorization: Bearer acce
 - npm run check
 - npm run build
 
+Set RUN_DB_INTEGRATION_TESTS=true to run the PostgreSQL-backed integration file outside CI. The database must be migrated first. The integration file is skipped by default so the pure unit tests can run without a live database.
+
 ## Data and customer claims
 
 No Rentomojo private data is included or accessed. No synthetic dataset or integration with Rentomojo has been delivered in this milestone. Do not present MarginOS output as Rentomojo performance, confirmed savings, fraud detection or a validated customer outcome without authorised source data and a measured baseline.
@@ -70,6 +73,6 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
-- Automated integration, security, browser and load tests have not been run from this repository session. See docs/TEST_REPORT.md for honest status.
+- The CI integration suite covers key core paths, but complete browser E2E, extensive concurrency/failure-path, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
 
 See docs/IMPLEMENTATION_PLAN.md for the delivery sequence and docs/DEVELOPMENT_LOG.md for changes made to date.

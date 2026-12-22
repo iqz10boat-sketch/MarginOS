@@ -1,17 +1,24 @@
 # Development Log
 
-## 2026-12-22 — Initial foundation implementation
+## 2026-12-22 — Initial foundation and SpendGuard vertical slice
 
-- Confirmed the connected GitHub repository iqz10boat-sketch/MarginOS was empty before implementation.
-- Preserved the initial bootstrap commit on main and continued on feature/marginos-foundation.
+- Confirmed iqz10boat-sketch/MarginOS was empty before implementation.
+- Preserved the initial bootstrap commit on main and developed on feature/marginos-foundation.
 - Added npm workspaces for Node/Express API, React/Vite web app and BullMQ worker.
-- Added PostgreSQL schema for tenants, users, memberships, sessions, audit, idempotency, vendors, contracts/rates, PO/GRN/invoice records and reconciliation evidence.
-- Added transaction-local tenant context and forced RLS policies.
-- Added auth/session lifecycle source and role permission checks.
-- Added SpendGuard CRUD and reconciliation source, including decimal-safe arithmetic and evidence-linked exceptions.
-- Added initial React login, workspace and SpendGuard views.
-- Added Docker Compose and project documentation.
+- Added PostgreSQL schema for tenant identity, sessions, audit, idempotency, vendors, contracts/rates, PO/GRN/invoice records and reconciliation evidence.
+- Added transaction-local tenant context, forced RLS and separate restricted migration/application database roles.
+- Added authentication and current membership/role authorization checks.
+- Added SpendGuard APIs and React record views.
+- Added decimal-safe reconciliation, evidence-backed exceptions, idempotency and audit transactions.
+- Added Docker Compose, CI, OpenAPI, architecture, threat-model, metric and pilot documentation.
 
-### Verification status
+## 2026-12-22 — Integration and matching hardening
 
-The source files have been written to GitHub, but this connected GitHub workflow did not provide a shell/runtime to install npm dependencies, start PostgreSQL/Redis, run migrations or execute tests. The included tests and CI workflow are therefore pending execution. Source is not reported as runtime-verified.
+- Added PostgreSQL-backed API integration coverage and updated CI to provision PostgreSQL 16, create restricted roles, apply migrations and run the test suite.
+- Aggregated invoice quantities by PO line before checking accepted receipt capacity, avoiding repeated quantity allowance when invoice lines are split.
+- Added invoice line-tax/header-tax consistency validation.
+- Added an accepted-receipt-over-ordered-quantity exception.
+- Currency mismatches no longer contribute a numeric exposure in a currency the platform cannot convert.
+- Auth middleware now checks that the account is still active as well as the session.
+- Local runtime test execution remains unavailable from this environment; use the Actions run for the exact commit.
+

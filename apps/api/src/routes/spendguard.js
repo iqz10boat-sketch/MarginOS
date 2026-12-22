@@ -183,6 +183,8 @@ router.post("/invoices", requirePermission("spend.write"), asyncRoute(async (req
   }
   const computedSubtotal = sumLineAmounts(body.lines);
   if (computedSubtotal.minus(decimal(body.subtotal)).abs().gt("0.01")) throw badRequest("Invoice subtotal does not equal the sum of its lines");
+  const computedTax = body.lines.reduce((total, line) => total.plus(decimal(line.taxAmount)), new Decimal(0));
+  if (computedTax.minus(decimal(body.taxTotal)).abs().gt("0.01")) throw badRequest("Invoice tax total does not equal the sum of its line tax amounts");
   const computedTotal = computedSubtotal.plus(decimal(body.taxTotal)).plus(decimal(body.additionalCharges));
   if (computedTotal.minus(decimal(body.totalAmount)).abs().gt("0.01")) throw badRequest("Invoice total does not equal subtotal, tax and additional charges");
 
@@ -250,7 +252,7 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
   const exceptions = [];
   const evidenceBase = { invoiceId, purchaseOrderId: invoice.purchase_order_id };
   if (invoice.currency !== invoice.po_currency) {
-    exceptions.push({ code: "CURRENCY_MISMATCH", severity: "high", expected: invoice.po_currency, actual: invoice.currency, difference: null, exposure: invoice.total_amount, evidence: evidenceBase });
+    exceptions.push({ code: "CURRENCY_MISMATCH", severity: "high", expected: invoice.po_currency, actual: invoice.currency, difference: null, exposure: null, evidence: evidenceBase });
   }
 
   for (const line of lineResult.rows) {
@@ -264,13 +266,47 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
         evidence: { ...evidenceBase, invoiceLineId: line.invoice_line_id, purchaseOrderLineId: line.purchase_order_line_id }
       });
     }
-    const available = Decimal.max(decimal(line.accepted_quantity).minus(decimal(line.previously_billed_quantity)), 0);
-    if (qty.gt(available)) {
-      const excess = qty.minus(available);
+  }
+
+  // Aggregate lines per PO line before the accepted-quantity check so split invoice lines
+  // cannot each consume the full remaining receipt quantity.
+  const quantitiesByPoLine = new Map();
+  for (const line of lineResult.rows) {
+    const existing = quantitiesByPoLine.get(line.purchase_order_line_id) ?? {
+      quantity: new Decimal(0),
+      orderedQuantity: decimal(line.ordered_quantity),
+      acceptedQuantity: decimal(line.accepted_quantity),
+      previouslyBilledQuantity: decimal(line.previously_billed_quantity),
+      poRate: decimal(line.po_unit_price),
+      invoiceLineIds: []
+    };
+    existing.quantity = existing.quantity.plus(decimal(line.invoice_quantity));
+    existing.invoiceLineIds.push(line.invoice_line_id);
+    quantitiesByPoLine.set(line.purchase_order_line_id, existing);
+  }
+  for (const [purchaseOrderLineId, item] of quantitiesByPoLine) {
+    if (item.acceptedQuantity.gt(item.orderedQuantity)) {
+      const excessReceived = item.acceptedQuantity.minus(item.orderedQuantity);
       exceptions.push({
-        code: "QUANTITY_EXCEEDS_ACCEPTED", severity: "high", expected: quantity(available.toString()), actual: line.invoice_quantity,
-        difference: quantity(excess.toString()), exposure: money(excess.times(poRate).toString()),
-        evidence: { ...evidenceBase, invoiceLineId: line.invoice_line_id, purchaseOrderLineId: line.purchase_order_line_id, acceptedQuantity: line.accepted_quantity, previouslyBilledQuantity: line.previously_billed_quantity }
+        code: "ACCEPTED_RECEIPT_EXCEEDS_ORDERED", severity: "high",
+        expected: quantity(item.orderedQuantity.toString()), actual: quantity(item.acceptedQuantity.toString()),
+        difference: quantity(excessReceived.toString()),
+        exposure: money(excessReceived.times(item.poRate).toString()),
+        evidence: { ...evidenceBase, purchaseOrderLineId }
+      });
+    }
+    const available = Decimal.max(item.acceptedQuantity.minus(item.previouslyBilledQuantity), 0);
+    if (item.quantity.gt(available)) {
+      const excess = item.quantity.minus(available);
+      exceptions.push({
+        code: "QUANTITY_EXCEEDS_ACCEPTED", severity: "high",
+        expected: quantity(available.toString()), actual: quantity(item.quantity.toString()),
+        difference: quantity(excess.toString()), exposure: money(excess.times(item.poRate).toString()),
+        evidence: {
+          ...evidenceBase, invoiceLineIds: item.invoiceLineIds, purchaseOrderLineId,
+          acceptedQuantity: quantity(item.acceptedQuantity.toString()),
+          previouslyBilledQuantity: quantity(item.previouslyBilledQuantity.toString())
+        }
       });
     }
   }
