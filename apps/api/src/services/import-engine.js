@@ -142,7 +142,7 @@ export function parseAndValidateImport(dataset,csv) {
       errors.push({field:"attributes",message:"Event attributes exceed the 10 KB limit"});
     }
     rows.push({
-      rowNumber:index+1,rawRow:raw,normalizedRow:result.success?result.data:null,
+      rowNumber:index+1,rawRow:raw,normalizedRow:result.success&&errors.length===0?result.data:null,
       validationErrors:errors,status:errors.length?"invalid":"valid"
     });
   }
