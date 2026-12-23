@@ -14,6 +14,7 @@ const date = z.string().date();
 const datetime = z.string().datetime({ offset: true });
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const money = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
+const quantity = z.string().regex(/^\d{1,16}(\.\d{1,4})?$/);
 const optionalText = max => z.string().trim().max(max).optional().nullable();
 function parseJsonCell(value,label,maxBytes=50_000){
   let result;
