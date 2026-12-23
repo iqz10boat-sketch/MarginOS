@@ -77,11 +77,40 @@ test("SpendGuard imports link vendors, purchase orders, receipts and invoices be
   assert.ok(reconciled.payload.data.exceptions.some(item=>item.code==="RATE_MISMATCH"));
   assert.ok(reconciled.payload.data.exceptions.some(item=>item.code==="QUANTITY_EXCEEDS_ACCEPTED"));
 
+  const matchedPoBatch=await stage("spend_purchase_order","matched-purchase-order.csv",
+    "sourceSystem,sourceRecordId,vendorSourceRecordId,poNumber,orderDate,currency,linesJson\\n"+
+    source+",po-match,vendor-1,PO-PILOT-MATCH,2026-12-01,INR,"+
+    '"[{""lineId"":""line-match"",""description"":""Matched control service"",""quantity"":""5"",""unitPrice"":""100.00""}]"\\n');
+  await commit(matchedPoBatch);
+  const matchedReceiptBatch=await stage("spend_goods_receipt","matched-receipt.csv",
+    "sourceSystem,sourceRecordId,purchaseOrderSourceRecordId,receiptNumber,receivedAt,linesJson\\n"+
+    source+",grn-match,po-match,GRN-PILOT-MATCH,2026-12-02T12:00:00Z,"+
+    '"[{""sourceLineId"":""line-match"",""acceptedQuantity"":""5"",""rejectedQuantity"":""0""}]"\\n');
+  await commit(matchedReceiptBatch);
+  const matchedInvoiceBatch=await stage("spend_invoice","matched-invoice.csv",
+    "sourceSystem,sourceRecordId,vendorSourceRecordId,purchaseOrderSourceRecordId,invoiceNumber,invoiceDate,currency,subtotal,taxTotal,additionalCharges,totalAmount,linesJson\\n"+
+    source+",invoice-match,vendor-1,po-match,INV-PILOT-MATCH,2026-12-03,INR,500.00,0.00,0.00,500.00,"+
+    '"[{""sourceLineId"":""line-match"",""description"":""Matched control service"",""quantity"":""5"",""unitPrice"":""100.00"",""taxAmount"":""0.00""}]"\\n');
+  await commit(matchedInvoiceBatch);
+  const matchedInvoiceId=await target(matchedInvoiceBatch);
+  const matchedResult=await call("/api/v1/invoices/"+matchedInvoiceId+"/reconcile",{
+    method:"POST",token,body:{},headers:{"Idempotency-Key":"pilot-import-matched-"+randomUUID()}
+  });
+  assert.equal(matchedResult.status,201,JSON.stringify(matchedResult.payload));
+  assert.equal(matchedResult.payload.data.status,"matched");
+  const spendReport=await call("/api/v1/reports/spendguard",{token});
+  assert.equal(spendReport.status,200,JSON.stringify(spendReport.payload));
+  assert.equal(spendReport.payload.data.summary.invoiceCount,2);
+  assert.equal(spendReport.payload.data.summary.matchedRunCount,1);
+  assert.equal(spendReport.payload.data.summary.needsReviewRunCount,1);
+  assert.equal(spendReport.payload.data.summary.openExceptionCount,2);
+  assert.equal(spendReport.payload.data.exposureByCurrency[0].openDetectedExposure,"145.00");
+
   const mappings=await withTenant(owner.tenant.id,client=>client.query(
     "SELECT count(*)::int AS total FROM spend_source_records WHERE tenant_id=$1 AND source_system=$2",
     [owner.tenant.id,source]
   ),owner.user.id);
-  assert.equal(mappings.rows[0].total,4);
+  assert.equal(mappings.rows[0].total,7);
   await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
     "UPDATE spend_source_records SET source_record_id=source_record_id WHERE tenant_id=$1 AND source_system=$2",
     [owner.tenant.id,source]
