@@ -174,7 +174,7 @@ export default function GrowthPayback(){
 
   <div className="data-panel">
    <div className="panel-head"><div className="tab-list" role="tablist" aria-label="GrowthPayback views">
-    {[["metrics","Cohort metrics"],["campaigns","Campaigns"],["spend","Spend"],["acquisitions","Acquisitions"],["economics","Monthly economics"],["history","Metric history"]].map(([v,t])=><button key={v} className={"tab-button "+(tab===v?"selected":"")} role="tab" aria-selected={tab===v} onClick={()=>setTab(v)}>{t}</button>)}
+    {[["metrics","Cohort metrics"],["channels","Channels"],["campaigns","Campaigns"],["spend","Spend"],["acquisitions","Acquisitions"],["economics","Monthly economics"],["history","Metric history"]].map(([v,t])=><button key={v} className={"tab-button "+(tab===v?"selected":"")} role="tab" aria-selected={tab===v} onClick={()=>setTab(v)}>{t}</button>)}
    </div><button className="button button-secondary button-small" onClick={load}>↻ Refresh</button></div>
 
    {tab==="metrics"&&<div className="growth-content">
@@ -205,6 +205,7 @@ export default function GrowthPayback(){
     </div>:<div className="empty-state"><div className="empty-icon">↗</div><h3>No cohort snapshot selected</h3><p>Select a campaign, acquisition window, contribution month and currency to calculate a saved snapshot.</p></div>}
    </div>}
 
+   {tab==="channels"&&<div className="table-wrap"><table><thead><tr><th>CHANNEL CODE</th><th>CHANNEL NAME</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>{channels.items.map(x=><tr key={x.id}><td>{x.channel_code}</td><td><strong>{x.name}</strong></td><td>{x.status}</td><td>{dateTime(x.created_at)}</td></tr>)}</tbody></table>{!channels.items.length&&<div className="table-state">No marketing channels have been created.</div>}</div>}
    {tab==="campaigns"&&<div className="table-wrap"><table><thead><tr><th>CAMPAIGN</th><th>CODE</th><th>CHANNEL</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>{campaigns.items.map(x=><tr key={x.id}><td><strong>{x.name}</strong></td><td>{x.campaign_code}</td><td>{x.channel_name}</td><td>{x.status}</td><td>{dateTime(x.created_at)}</td></tr>)}</tbody></table>{!campaigns.items.length&&<div className="table-state">No campaigns. Create a channel first.</div>}</div>}
    {tab==="spend"&&<div className="table-wrap"><table><thead><tr><th>DATE</th><th>CAMPAIGN</th><th>SOURCE</th><th>AMOUNT</th><th>CITY</th></tr></thead><tbody>{spends.items.map(x=><tr key={x.id}><td>{x.occurred_on}</td><td>{x.campaign_name}</td><td><strong>{x.source_record_id}</strong><small className="cell-sub">{x.source_system}</small></td><td>{x.currency} {x.amount}</td><td>{shown(x.city)}</td></tr>)}</tbody></table>{!spends.items.length&&<div className="table-state">No spend records.</div>}</div>}
    {tab==="acquisitions"&&<div className="table-wrap"><table><thead><tr><th>ACQUIRED</th><th>CITY</th><th>CATEGORY</th><th>METHOD</th><th>CAMPAIGN ALLOCATIONS</th></tr></thead><tbody>{acquisitions.items.map(x=><tr key={x.id}><td>{x.acquired_at}</td><td>{shown(x.city)}</td><td>{shown(x.product_category)}</td><td>{x.attribution_method.replaceAll("_"," ")}</td><td>{x.attributed_campaign_count}</td></tr>)}</tbody></table>{!acquisitions.items.length&&<div className="table-state">No acquisitions yet.</div>}</div>}
