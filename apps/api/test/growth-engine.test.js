@@ -71,3 +71,16 @@ test("empty cohorts return explicit null ratios rather than divide by zero",()=>
  assert.equal(result.recordedRetentionRate,null);
  assert.equal(result.monthlyEconomicsCoverageRate,null);
 });
+
+test("CAC stays unavailable when no selected-currency spend exists",()=>{
+ const result=calculateGrowthMetrics({
+  spendRecords:[{id:"foreign",currency:"USD",amount:"125.00"}],
+  acquisitionRows:[{acquisition_id:"a",attribution_weight:"1.00000000"}],
+  economicsRows:[],
+  campaignId:"c",acquisitionPeriodStart:"2026-12-01",acquisitionPeriodEnd:"2026-12-31",
+  contributionMonth:"2027-01-01",currency:"INR",attributionMethod:"last_touch"
+ });
+ assert.equal(result.attributedSpend,null);
+ assert.equal(result.foreignCurrencySpendRecordCount,1);
+ assert.equal(result.customerAcquisitionCost,null);
+});
