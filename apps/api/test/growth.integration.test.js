@@ -31,15 +31,27 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
  assert.equal(replay.status,200);assert.equal(replay.payload.data.duplicate,true);
  const altered=await call("/api/v1/growth/spend",{method:"POST",token:owner.accessToken,body:{...spendBody,amount:"1001.00"}});
  assert.equal(altered.status,409);
- const acquisitions=[];
+ const acquisitions=[],acquisitionPayloads=[];
  for(let i=0;i<4;i++){
-  const result=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
+  const acquisitionBody={
    pseudonymousCustomerKey:"pseudo-"+randomUUID(),sourceSystem:"growth-test",sourceRecordId:"acq-"+i+"-"+randomUUID(),
    acquiredAt:"2026-12-0"+(6+i),city:"Hyderabad",productCategory:"rental",attributionMethod:"last_touch",
    attributions:[{campaignId,weight:"1.00000000"}]
-  }});
-  assert.equal(result.status,201,JSON.stringify(result.payload));acquisitions.push(result.payload.data.acquisition);
+  };
+  const result=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:acquisitionBody});
+  assert.equal(result.status,201,JSON.stringify(result.payload));
+  acquisitions.push(result.payload.data.acquisition);acquisitionPayloads.push(acquisitionBody);
  }
+ const acquisitionReplay=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:acquisitionPayloads[0]});
+ assert.equal(acquisitionReplay.status,200);assert.equal(acquisitionReplay.payload.data.duplicate,true);
+ const alteredAcquisition=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{...acquisitionPayloads[0],city:"Bengaluru"}});
+ assert.equal(alteredAcquisition.status,409);
+ const storedCustomerKey=await withTenant(owner.tenant.id,client=>client.query(
+  "SELECT customer_key_hash FROM customer_acquisitions WHERE tenant_id=$1 AND source_record_id=$2",
+  [owner.tenant.id,acquisitionPayloads[0].sourceRecordId]
+ ),owner.user.id);
+ assert.match(storedCustomerKey.rows[0].customer_key_hash,/^[a-f0-9]{64}$/);
+ assert.notEqual(storedCustomerKey.rows[0].customer_key_hash,acquisitionPayloads[0].pseudonymousCustomerKey);
  const invalid=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
   pseudonymousCustomerKey:"pseudo-invalid-key",sourceSystem:"growth-test",sourceRecordId:"bad-"+randomUUID(),
   acquiredAt:"2026-12-20",attributionMethod:"manual",attributions:[{campaignId,weight:"0.50000000"}]
