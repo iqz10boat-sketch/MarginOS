@@ -16,6 +16,10 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 
 | Method | Route | Permission | Purpose |
 |---|---|---|---|
+| GET/POST | /contracts | spend.read / spend.write | List/create vendor contracts |
+| GET/POST | /contracts/:contractId/rates | spend.read / spend.write | List/add effective-dated contract rates |
+| PATCH | /contracts/:contractId/status | spend.write | Activate, expire or terminate a contract |
+|---|---|---|---|
 | GET/POST | /vendors | spend.read / spend.write | List/create vendors |
 | GET/POST | /purchase-orders | spend.read / spend.write | List/create POs and their lines |
 | GET/POST | /goods-received | spend.read / spend.write | List/create GRNs and receipt lines |
@@ -27,7 +31,9 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 ## Reconciliation semantics
 
 - Duplicate invoices are blocked at persistence time by a tenant/vendor/normalised-number unique index.
-- PO rate is the agreed rate baseline in this first increment; contract rate-card matching is not yet wired.
+- A purchase order can optionally link to an active vendor contract. Contract-backed PO lines must select a rate effective on the order date, in the same vendor/currency context; the submitted PO unit price must equal the selected rate. Contract ID, rate ID/code/unit and rate value are snapshotted on the PO line.
+- Contract rate codes cannot have overlapping inclusive effective-date ranges within one contract. Rates can only be added while the contract is draft and are append-only after creation. Contract terms are immutable; status transitions are draft → active → expired/terminated. An active contract requires at least one rate before activation.
+- Invoice reconciliation compares invoice line rates to the PO line's stored unit price; when the line references a contract rate, a discrepancy is recorded as CONTRACT_RATE_MISMATCH with contract-rate evidence.
 - Accepted GRN quantities are summed across non-void receipts. Prior invoiced quantities for the PO line are subtracted to calculate remaining accepted quantity.
 - Quantity above remaining accepted quantity and rate variance beyond 0.01 are recorded as exceptions. Multi-currency conversion is not supported; currency mismatch is flagged.
 - A run's exposure is a detected amount for review, not confirmed loss or recoverable savings.
@@ -109,7 +115,7 @@ Supported report types: `finance_summary`, `growth_summary`, `operations_summary
 
 ## Not yet exposed
 
-Contract/rate-card CRUD and PO-to-contract rate enforcement, Evidence Copilot model integration, external ERP/CRM/marketing connectors, user invitations/role administration, MFA, password reset and report file export are not yet delivered.
+Contract amendments/version replacement and contract/rate CSV import are not yet delivered. Evidence Copilot model integration, external ERP/CRM/marketing connectors, user invitations, MFA, password reset and report file export are also not yet delivered.
 
 ## Cost Intelligence
 
