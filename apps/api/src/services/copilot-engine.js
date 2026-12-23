@@ -52,7 +52,7 @@ export function classifyQuestion(question) {
   if (typeof question !== "string") return null;
   const value = question.trim().toLowerCase();
   if (!value) return null;
-  if (/\\b(select|insert|update|delete|drop|alter|truncate|create|grant|revoke|execute|approve|pay|resolve|close|archive)\\b/.test(value)) return null;
+  if (/\b(select|insert|update|delete|drop|alter|truncate|create|grant|revoke|execute|approve|pay|resolve|close|archive)\b/.test(value)) return null;
 
   if (/\b(overview|workspace summary|business summary|overall performance|overall health|dashboard summary)\b/.test(value)) {
     return "overview";
