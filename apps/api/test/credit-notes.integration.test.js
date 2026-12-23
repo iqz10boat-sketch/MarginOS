@@ -97,6 +97,10 @@ test("Credit notes reserve draft quantities and reduce billed quantity only afte
     "UPDATE credit_note_lines SET quantity=1 WHERE tenant_id=$1 AND credit_note_id=$2",
     [owner.tenant.id, draft.payload.data.id]
   ), owner.user.id), /lines in posted credit notes are immutable/);
+  await assert.rejects(withTenant(owner.tenant.id, client => client.query(
+    "INSERT INTO credit_note_lines(tenant_id,credit_note_id,invoice_line_id,purchase_order_line_id,description,quantity,unit_price,tax_amount) VALUES($1,$2,$3,$4,'late line',1,10,1)",
+    [owner.tenant.id,draft.payload.data.id,invoiceLineId,poLineId]
+  ), owner.user.id), /only draft credit notes can receive lines/);
 
   const afterPostInvoice = await call("/api/v1/invoices", { method: "POST", token, body: invoiceBody("INV-CREDIT-AFTER-POST", 4) });
   assert.equal(afterPostInvoice.status, 201);
