@@ -74,6 +74,10 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
  assert.equal(economicsReplay.status,200);assert.equal(economicsReplay.payload.data.duplicate,true);
  const alteredEconomics=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:{...economicsBodies[0],subscriptionRevenue:"2001.00"}});
  assert.equal(alteredEconomics.status,409);
+ const invalidMonth=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:{
+  ...economicsBodies[0],sourceRecordId:"invalid-month-"+randomUUID(),monthStart:"2027-13-01"
+ }});
+ assert.equal(invalidMonth.status,400);
  const emailKey=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
   ...acquisitionPayloads[0],sourceRecordId:"pii-"+randomUUID(),pseudonymousCustomerKey:"person@example.test"
  }});
