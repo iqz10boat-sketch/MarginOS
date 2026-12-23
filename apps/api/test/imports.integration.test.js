@@ -52,6 +52,23 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
     [owner.tenant.id, staged.payload.data.id]
   ), owner.user.id), /committed import batches are immutable/);
 
+  await assert.rejects(withTenant(owner.tenant.id, client => client.query(
+    `INSERT INTO import_batch_rows(tenant_id,batch_id,row_number,raw_row,status)
+     VALUES($1,$2,99,'{"sourceRecordId":"late-row"}'::jsonb,'valid')`,
+    [owner.tenant.id,staged.payload.data.id]
+  ), owner.user.id), /rows in committed import batches are immutable/);
+  const secondStage=await call("/api/v1/imports/batches",{method:"POST",token:owner.accessToken,body:{
+    dataset:"cost.activities",fileName:"second-activities.csv",csv:[
+      "sourceSystem,sourceRecordId,activityType,status,activityTimestamp,completedAt",
+      "import-test,activity-2,delivery,completed,2026-12-06T09:00:00.000Z,2026-12-06T10:00:00.000Z"
+    ].join("\\n")
+  }});
+  assert.equal(secondStage.status,201,JSON.stringify(secondStage.payload));
+  await assert.rejects(withTenant(owner.tenant.id, client => client.query(
+    "UPDATE import_batch_rows SET batch_id=$3 WHERE tenant_id=$1 AND id=$2",
+    [owner.tenant.id,afterCommit.payload.data.rows[0].id,secondStage.payload.data.id]
+  ), owner.user.id), /staged import row identity is immutable/);
+
   const activityId = afterCommit.payload.data.rows[0].result_resource_id;
   const channel = await call("/api/v1/growth/channels", { method: "POST", token: owner.accessToken, body: {
     channelCode: "import-paid-search", name: "Import Paid Search"
