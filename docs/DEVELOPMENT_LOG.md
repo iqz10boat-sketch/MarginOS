@@ -110,3 +110,14 @@
 - Added SpendGuard Contracts tab to create draft contracts, add rates and activate rate cards; purchase order form can select an active contract and its effective rate.
 - New contract integration test covers effective date periods, overlapping rate rejection, active-state restrictions, PO rate mismatch and invoice reconciliation.
 - Initial CI applied migration 010 but failed due escaped template delimiters in the new route; corrected at commit 88d50193a927bab1f31531afbeeef811d8986194. Latest verification pending.
+
+
+## 2026-12-23 — SpendGuard Credit Notes
+
+- Added migration 011 with tenant-RLS credit-note headers and lines, invoice-scoped normalized numbering and immutable posted credit records.
+- Added a credit note API for listing, eligible invoice/line lookup, draft creation, detail, posting and voiding.
+- Draft credits reserve original invoice-line quantity for subsequent drafts but do not affect reconciliation. Posting revalidates remaining quantity under an invoice row lock and audits the action.
+- Updated invoice reconciliation's previous-billed quantity calculation to subtract only posted credit quantities.
+- Added a Credit Notes UI for invoice/line selection, remaining quantity preview, draft creation, posting, voiding and ledger history.
+- Added PostgreSQL integration coverage for over-credit rejection, draft-vs-posted reconciliation effect, posted immutability and tenant isolation.
+- Verification pending against the latest branch head.
