@@ -213,6 +213,6 @@ export default function GrowthPayback(){
    {loading&&<div className="table-state">Refreshing GrowthPayback records…</div>}
    <div className="panel-foot"><span>Formula versioned · Immutable snapshots · Source lineage</span><span>Exact currency match · No FX</span></div>
   </div>
-  <div className="notice"><span className="notice-mark">i</span><div><strong>Interpretation boundary</strong><p>Attribution allocates credit; it does not prove causation. CAC divides campaign spend by attributed customer equivalents. Payback is only shown for positive monthly contribution. Missing and foreign-currency records are disclosed rather than silently treated as churn. Do not enter direct customer identifiers.</p></div></div>
+  <div className="notice"><span className="notice-mark">i</span><div><strong>Interpretation boundary</strong><p>Attribution allocates credit; it does not prove causation. CAC divides campaign spend by attributed customer equivalents. Payback is only shown for positive monthly contribution. Missing and foreign-currency records are disclosed rather than silently treated as churn. Each row represents one acquisition event: this version does not deduplicate different source records by customer key, so the source must prevent duplicate new-customer events. Do not enter direct customer identifiers.</p></div></div>
  </section>;
 }
