@@ -29,7 +29,7 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Draft credit notes reserve quantity when another draft is created, but do not alter invoice reconciliation.
 - Posting locks the original invoice and rechecks remaining quantities against already posted credits. Concurrent posting attempts are serialized by the invoice row lock.
 - Only posted credit-note quantities reduce previously billed quantities in future invoice reconciliations. Voided drafts are excluded.
-- Posted credit notes and their lines are database-enforced immutable snapshots. Creation, posting and voiding are audited.
+- Posted credit notes and their lines are database-enforced immutable snapshots. Draft content is immutable after creation; only draft→posted/void status transitions are allowed. Creation, posting and voiding are audited.
 - This is a quantity-and-tax credit workflow; cash refund, accounts-payable settlement, payment reversal and external ERP synchronization are not performed.
 
 ## SpendGuard
