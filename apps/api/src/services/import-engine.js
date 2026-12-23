@@ -16,6 +16,7 @@ const currency = z.string().regex(/^[A-Z]{3}$/);
 const money = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
 const quantity = z.string().regex(/^\d{1,16}(\.\d{1,4})?$/);
 const optionalText = max => z.string().trim().max(max).optional().nullable();
+const requiredText = max => z.string().trim().min(1).max(max);
 function parseJsonCell(value,label,maxBytes=50_000){
   let result;
   try{result=JSON.parse(value);}catch{throw new Error(label+" must contain valid JSON");}
@@ -45,7 +46,6 @@ function uniqueLineIds(lines,ctx){
     seen.add(key);
   }
 }
-const requiredText = max => z.string().trim().min(1).max(max);
 
 function validateEventAttributes(attributes, ctx) {
   for (const key of ["financialExposure","minutesLate","durationMinutes"]) {
