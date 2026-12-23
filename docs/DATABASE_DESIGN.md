@@ -76,5 +76,5 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 - `credit_notes` reference the original invoice, vendor and purchase order; invoice-scoped normalized credit numbers are unique.
 - `credit_note_lines` reference original invoice lines and PO lines, retaining credited quantity, source unit rate and tax amount.
 - Draft notes reserve uncredited quantity for subsequent drafts but do not change invoice reconciliation. Posting rechecks posted-credit quantity while holding the original invoice row lock.
-- Posted credit-note headers and lines are database-enforced immutable. Posted credits reduce previously billed quantities when future invoice reconciliations calculate remaining accepted receipt quantity.
+- Credit-note headers allow only draft→posted/void transitions and forbid content changes after draft creation. Lines cannot be inserted into void/posted notes, cannot be re-parented, and are immutable once posted. Posted credits reduce previously billed quantities when future invoice reconciliations calculate remaining accepted receipt quantity. Migrations 011 and 012 provide the ledger and hardening triggers.
 - All credit-note tables use RLS with FORCE ROW LEVEL SECURITY.
