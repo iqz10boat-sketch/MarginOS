@@ -20,4 +20,7 @@ if (!parsed.success) {
   const details = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
   throw new Error("Invalid environment configuration: " + details);
 }
+if (parsed.data.NODE_ENV === "production" && !parsed.data.CUSTOMER_KEY_HASH_SECRET) {
+  throw new Error("CUSTOMER_KEY_HASH_SECRET is required in production");
+}
 export const env = parsed.data;
