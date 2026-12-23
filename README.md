@@ -14,7 +14,8 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Argon2id password hashing, short-lived access JWTs, hashed refresh tokens, rotation, reuse-family revocation and HttpOnly refresh cookies.
 - Server-side role permissions and transaction-local tenant context.
 - Append-only audit events for implemented identity and SpendGuard actions.
-- Vendor, purchase order, goods receipt and invoice creation/list APIs.
+- Vendor, effective-dated contract/rate-card, purchase order, goods receipt and invoice creation/list APIs.
+- Optional contract-backed purchase orders that snapshot the selected effective rate and surface contract-rate mismatches during reconciliation.
 - Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
@@ -79,7 +80,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 ## Current limitations
 
 - SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified (29 tests, no failures or skips); Scenario Lab, Audit Log, Data Imports and Reports now have initial API/UI workflows on the stacked development branch, with the combined verification run pending. Data Imports supports four fixed-header CSV datasets and an atomic commit path. Reports save immutable multi-domain snapshots. Their current boundaries are recorded in `docs/KNOWN_LIMITATIONS.md`. GrowthPayback's explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Evidence Copilot model integration, user administration and report file exports remain unimplemented.
-- Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
+- Contract/rate amendments and credit notes remain incomplete; current contract terms and rate rows are immutable, and contract rates are selected at PO creation.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
 - The CI integration suite covers key core paths, but complete browser E2E, broader concurrency/failure-path coverage, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
