@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 const roadmap = [
   { name: "SpendGuard", path: "/spendguard", status: "ACTIVE", description: "Vendor, purchase order, goods receipt, invoice and evidence-backed reconciliation workflows." },
+  { name: "Credit Notes", path: "/credit-notes", status: "ACTIVE", description: "Draft and post invoice credits with quantity controls, immutability and reconciliation impact." },
   { name: "Cost Intelligence", path: "/cost-intelligence", status: "ACTIVE", description: "Source-identified activity and cost records, budgets and saved unit-cost metrics." },
   { name: "OpsRadar", path: "/opsradar", status: "ACTIVE", description: "Operational event correlation, deterministic SLA/failure exceptions and human review." },
   { name: "GrowthPayback", path: "/growth-payback", status: "ACTIVE", description: "Attributed acquisition cohorts, CAC, contribution, recorded retention and payback." },
