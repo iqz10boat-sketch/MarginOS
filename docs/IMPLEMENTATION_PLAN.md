@@ -5,8 +5,8 @@
 | M0 | Repository bootstrap and architecture baseline | Branch, source tree, decisions and docs | In progress |
 | M1 | Runtime foundation | Compose services, config, migration, health checks, CI | Source implemented; runtime verification pending |
 | M2 | Security foundation | Auth/session tests, RLS adversarial tests, CSRF, RBAC, audit | Partial implementation; tests pending |
-| M3 | SpendGuard data model | Vendors, contracts/rates, PO, GRN, invoice constraints | Initial schema and API slice implemented |
-| M4 | SpendGuard workflows | Partial receipt, multi-invoice allocation, duplicate detection, review history, imports | Partial; further cases/tests required |
+| M3 | SpendGuard data model | Vendors, contracts/rates, PO, GRN, invoice constraints | Contract/rate APIs and PO-line rate snapshots implemented; verification pending |
+| M4 | SpendGuard workflows | Partial receipt, multi-invoice allocation, duplicate detection, review history, imports | Contract-backed PO validation and contract-rate mismatch evidence added; credit notes and import adapters for PO/GRN/invoice remain |
 | M5 | Cost Intelligence | Cost ingestion, allocation policy, reproducible unit economics | First API/UI slice CI-verified; broader allocation and FX features remain out of scope |
 | M6 | OpsRadar | Event ingestion, deduplication, correlation, SLA exceptions | First slice CI-verified |
 | M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
@@ -20,7 +20,7 @@
 
 1. Stabilise migrations, transaction helpers and tenant RLS.
 2. Complete auth lifecycle and adversarial tests before adding more sensitive workflows.
-3. Finish SpendGuard: contract-rate matching, aggregate partial receipts, multiple invoices per PO, credit notes, review concurrency and import staging.
+3. Finish SpendGuard: contract lifecycle and PO-time rate snapshots are implemented; continue with credit notes, review concurrency and PO/GRN/invoice import adapters.
 4. Add Cost Intelligence with formulas, denominator policies, currency handling and lineage.
 5. Add OpsRadar event model, idempotent ingestion, correlation and explainable exception scoring.
 6. Add GrowthPayback with configurable attribution and cohort calculations.
