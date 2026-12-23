@@ -37,7 +37,7 @@ const schemas = {
     required: ["campaignId","sourceSystem","sourceRecordId","occurredOn","amount","currency"],
     schema: z.object({
       campaignId:z.string().uuid(),sourceSystem:z.string().trim().min(1).max(80),
-      sourceRecordId:z.string().trim().min(1).max(160),occurredOn:date,amount,currency,
+      sourceRecordId:z.string().trim().min(1).max(160),occurredOn:date,amount:money,currency,
       city:z.string().trim().max(120).nullable().optional()
     }).strict()
   },
