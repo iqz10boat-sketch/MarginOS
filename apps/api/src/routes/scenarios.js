@@ -80,6 +80,7 @@ router.get("/runs", requirePermission("scenario.read"), asyncRoute(async (req, r
               r.cost_metric_run_id AS "costMetricRunId",r.formula_version AS "formulaVersion",
               r.results->'growth'->'projected'->>'customerAcquisitionCost' AS "projectedCac",
               r.results->'growth'->'projected'->>'monthlyContribution' AS "projectedMonthlyContribution",
+              r.results->'growth'->>'currency' AS "growthCurrency",
               r.results->'cost'->>'projectedTotalAttributableCost' AS "projectedTotalCost",
               r.created_at AS "createdAt"
        FROM scenario_runs r ORDER BY r.created_at DESC LIMIT $1 OFFSET $2`,

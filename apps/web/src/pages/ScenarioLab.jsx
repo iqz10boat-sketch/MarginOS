@@ -159,7 +159,7 @@ export default function ScenarioLab() {
         {loading ? <div className="table-state">Loading saved baselines and scenarios…</div> : !runs.items.length ? <div className="table-state">No scenario runs saved yet.</div> : <div className="scenario-run-list">
           {runs.items.map(run => <button type="button" className={"scenario-run-item" + (selectedRun?.id === run.id ? " selected" : "")} key={run.id} onClick={() => selectRun(run.id)}>
             <span className="scenario-run-name">{run.name}</span><small>{dateTime(run.createdAt)}</small>
-            <span className="scenario-run-metrics"><span>CAC <strong>{money(run.projectedCac, "—")}</strong></span><span>Contribution <strong>{money(run.projectedMonthlyContribution, "—")}</strong></span></span>
+            <span className="scenario-run-metrics"><span>CAC <strong>{run.growthCurrency ? money(run.projectedCac, run.growthCurrency) : fmt(run.projectedCac)}</strong></span><span>Contribution <strong>{run.growthCurrency ? money(run.projectedMonthlyContribution, run.growthCurrency) : fmt(run.projectedMonthlyContribution)}</strong></span></span>
           </button>)}
         </div>}
       </section>
