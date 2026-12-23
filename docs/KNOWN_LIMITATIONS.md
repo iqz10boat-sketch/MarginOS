@@ -34,7 +34,7 @@ This document tracks what is actually present in the repository. A planned scree
 
 ## Production readiness
 
-MarginOS is an engineering build, not a production-certified finance or operations system. Before real company data or a pilot:
+MarginOS is an engineering build, not a production-certified finance or operations system. GrowthPayback's HMAC customer-key digest is pseudonymous data, not anonymous data. A governed retention schedule, data-subject erasure workflow, source correction/supersession workflow and backup expiry process are not implemented; do not ingest real customer data until these controls are designed and approved. Before real company data or a pilot:
 
 1. Complete all domain workflows and failure-path tests.
 2. Run adversarial tenant-isolation, concurrency and pooled-connection tests for every domain.
