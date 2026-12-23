@@ -35,7 +35,6 @@ test("runtime database role, forced RLS and pooled tenant context are enforced",
   const base = "http://127.0.0.1:" + server.address().port;
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
-    await pool.end();
   });
 
   async function call(path, { method = "GET", body, token } = {}) {
