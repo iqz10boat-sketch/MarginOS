@@ -77,3 +77,14 @@
 - Replaced the Scenario Lab placeholder with a React workflow to select baselines, change bounded assumptions, save simulations and inspect baseline-versus-simulated results.
 - Added decimal-engine unit tests and PostgreSQL integration coverage for scenario calculations, baseline discovery, tenant isolation and append-only persistence.
 - GitHub Actions run 51314209764 passed on final feature head 4a9f561cbdcafc595a85f633db9b3cec3c148ff0: 34 tests passed, 0 failed, 0 skipped; migrations 001–006 applied; static checks and the React production build passed. Vite reported a 662.66 kB minified main JS chunk, so route-level code splitting remains a frontend performance follow-up. This is not production certification.
+
+
+## 2026-12-23 — Data Imports first end-to-end vertical slice
+
+- Added migration 007 for tenant-scoped import batches and per-row staging records, content-hash uniqueness, row-count invariants, forced RLS and mutation/deletion guards for committed batches.
+- Added a bounded CSV parser for BOM, CRLF/LF, escaped quotes, quoted commas and multiline cells, with file/row/column/cell limits.
+- Added four explicit templates: OpsRadar event, Cost Intelligence activity, Cost Intelligence cost record and GrowthPayback spend.
+- Added row-by-row validation and preview. Duplicate source identifiers within one upload are flagged before commit.
+- Added staging, detail, listing and commit endpoints. Commit calls existing domain services using the same tenant transaction, so one bad reference or domain conflict rolls back the complete batch.
+- Added a React staging workflow with template column guidance, history, SHA-256 identity, preview errors and explicit commit action.
+- CI verification is pending on feature/data-imports-staging. Invoice/PO/GRN, acquisition/economics and external provider imports remain out of scope.

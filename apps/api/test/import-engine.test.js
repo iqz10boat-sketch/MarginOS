@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseCsv, validateImportCsv, IMPORT_TEMPLATES } from "../src/services/import-engine.js";
+import { hasPermission } from "../src/middleware/permissions.js";
+
+test("CSV parser handles BOM, CRLF, quoted commas, escaped quotes and multiline fields", () => {
+  const csv = "\uFEFFsourceSystem,sourceRecordId,category,description,amount\r\n" +
+    'erp,rec-1,fuel,"Diesel, premium",10.00\r\n' +
+    'erp,rec-2,repair,"Technician said ""replace the hose""\nconfirmed",20.00\r\n';
+  const parsed = parseCsv(csv);
+  assert.equal(parsed.headers[0], "sourceSystem");
+  assert.equal(parsed.data.length, 2);
+  assert.equal(parsed.data[0].values[3], "Diesel, premium");
+  assert.equal(parsed.data[1].values[3], 'Technician said "replace the hose"\nconfirmed');
+});
+
+test("CSV parser rejects malformed quoting, duplicate headers, header-only files and oversized fields", () => {
+  assert.throws(() => parseCsv('a,b\n"unterminated,x\n'), /unclosed quoted field/);
+  assert.throws(() => parseCsv("a,A\n1,2\n"), /duplicate column headers/);
+  assert.throws(() => parseCsv("a,b\n"), /at least one data row/);
+  assert.throws(() => parseCsv("a\n" + "x".repeat(4001) + "\n"), /4,000 character limit/);
+});
+
+test("Row width and Cost activity completion invariants are validated before commit", () => {
+  const width = validateImportCsv("cost_activity",
+    "sourceSystem,sourceRecordId,activityType,status,activityTimestamp\n" +
+    "erp,one,delivery,completed,2026-12-23T10:00:00Z,unexpected\n");
+  assert.equal(width.status, "needs_review");
+  assert.equal(width.rows[0].errors[0].code, "column_count");
+  const parsed = validateImportCsv("cost_activity",
+    "sourceSystem,sourceRecordId,activityType,status,activityTimestamp\n" +
+    "erp,one,delivery,completed,2026-12-23T10:00:00Z\n" +
+    "erp,two,delivery,in_progress,2026-12-23T10:00:00Z\n");
+  assert.equal(parsed.rowCount, 2);
+  assert.equal(parsed.validRowCount, 1);
+  assert.equal(parsed.invalidRowCount, 1);
+  assert.equal(parsed.rows[0].errors[0].field, "completedAt");
+  assert.equal(parsed.rows[1].status, "valid");
+});
+
+test("Duplicate source identifiers inside a file are marked invalid", () => {
+  const parsed = validateImportCsv("growth_spend",
+    "campaignId,sourceSystem,sourceRecordId,occurredOn,amount,currency\n" +
+    "00000000-0000-4000-8000-000000000001,erp,spend-1,2026-12-23,100.00,INR\n" +
+    "00000000-0000-4000-8000-000000000001,erp,spend-1,2026-12-23,100.00,INR\n");
+  assert.equal(parsed.validRowCount, 1);
+  assert.equal(parsed.invalidRowCount, 1);
+  assert.equal(parsed.rows[1].errors[0].code, "duplicate_in_file");
+});
+
+test("OpsRadar import parses JSON attributes and validates numeric evidence strings", () => {
+  const valid = validateImportCsv("ops_event",
+    "entityType,entityId,eventType,eventTimestamp,sourceSystem,sourceEventId,sourceRecordId,attributesJson\n" +
+    'delivery_task,d-1,TASK_FAILED,2026-12-23T10:00:00Z,erp,event-1,record-1,"{""financialExposure"":""100.00"",""currency"":""INR""}"\n');
+  assert.equal(valid.validRowCount, 1);
+  assert.equal(valid.rows[0].normalized.attributes.financialExposure, "100.00");
+  const invalid = validateImportCsv("ops_event",
+    "entityType,entityId,eventType,eventTimestamp,sourceSystem,sourceEventId,sourceRecordId,attributesJson\n" +
+    'delivery_task,d-1,TASK_FAILED,2026-12-23T10:00:00Z,erp,event-1,record-1,"{""financialExposure"":100}"\n');
+  assert.equal(invalid.invalidRowCount, 1);
+});
+
+test("Import source permissions match existing domain write access", () => {
+  assert.equal(hasPermission("operations_manager", "ops.write"), true);
+  assert.equal(hasPermission("operations_manager", "cost.write"), true);
+  assert.equal(hasPermission("operations_manager", "growth.write"), false);
+  assert.equal(hasPermission("finance_admin", "growth.write"), true);
+  assert.equal(hasPermission("viewer", "cost.write"), false);
+  assert.equal(Object.keys(IMPORT_TEMPLATES).length, 4);
+});
