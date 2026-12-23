@@ -14,8 +14,9 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Argon2id password hashing, short-lived access JWTs, hashed refresh tokens, rotation, reuse-family revocation and HttpOnly refresh cookies.
 - Server-side role permissions and transaction-local tenant context.
 - Append-only audit events for implemented identity and SpendGuard actions.
-- Vendor, effective-dated contract/rate-card, purchase order, goods receipt and invoice creation/list APIs.
-- Optional contract-backed purchase orders that snapshot the selected effective rate and surface contract-rate mismatches during reconciliation.
+- Vendor, effective-dated contract/rate-card, purchase order, goods receipt, invoice and credit note workflows.
+- Optional contract-backed purchase orders that snapshot selected effective rates and surface contract-rate mismatches during reconciliation.
+- Draft and posted invoice credits with original-line quantity controls, immutable posted history and future billed-quantity adjustment.
 - Decimal-safe invoice header/line validation and idempotent reconciliation with rate, accepted-quantity, over-receipt, currency and header-total checks.
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
