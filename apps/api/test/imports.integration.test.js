@@ -52,6 +52,55 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
     [owner.tenant.id, staged.payload.data.id]
   ), owner.user.id), /committed import batches are immutable/);
 
+  const activityId = afterCommit.payload.data.rows[0].result_resource_id;
+  const channel = await call("/api/v1/growth/channels", { method: "POST", token: owner.accessToken, body: {
+    channelCode: "import-paid-search", name: "Import Paid Search"
+  }});
+  assert.equal(channel.status, 201);
+  const campaign = await call("/api/v1/growth/campaigns", { method: "POST", token: owner.accessToken, body: {
+    channelId: channel.payload.data.id, campaignCode: "import-campaign", name: "Import Campaign"
+  }});
+  assert.equal(campaign.status, 201);
+  const spendCsv = [
+    "campaignId,sourceSystem,sourceRecordId,occurredOn,amount,currency",
+    channel.status===201 ? campaign.payload.data.id+",ads,spend-import-1,2026-12-05,125.00,INR" : ""
+  ].join("\\n");
+  const spendBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
+    dataset: "growth.spend", fileName: "growth-spend.csv", csv: spendCsv
+  }});
+  assert.equal(spendBatch.status, 201, JSON.stringify(spendBatch.payload));
+  const spendCommitted = await call("/api/v1/imports/batches/" + spendBatch.payload.data.id + "/commit", { method: "POST", token: owner.accessToken });
+  assert.equal(spendCommitted.status, 200);
+  assert.equal(spendCommitted.payload.data.importedRowCount, 1);
+  const growthSpend = await call("/api/v1/growth/spend", { token: owner.accessToken });
+  assert.equal(growthSpend.status, 200);assert.equal(growthSpend.payload.data.total, 1);
+
+  const costRecordCsv = [
+    "sourceSystem,sourceRecordId,occurredOn,category,description,amount,currency,costScope,activityType,activityId",
+    "import-test,direct-cost-1,2026-12-05,delivery_partner,Direct delivery cost,50.00,INR,direct,delivery," + activityId
+  ].join("\\n");
+  const costBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
+    dataset: "cost.records", fileName: "cost-records.csv", csv: costRecordCsv
+  }});
+  assert.equal(costBatch.status, 201, JSON.stringify(costBatch.payload));
+  const costCommitted = await call("/api/v1/imports/batches/" + costBatch.payload.data.id + "/commit", { method: "POST", token: owner.accessToken });
+  assert.equal(costCommitted.status, 200, JSON.stringify(costCommitted.payload));
+  const costRows = await call("/api/v1/costs/records", { token: owner.accessToken });
+  assert.equal(costRows.status, 200);assert.equal(costRows.payload.data.total, 1);
+
+  const eventCsv = [
+    "entityType,entityId,eventType,eventTimestamp,sourceSystem,sourceEventId,sourceRecordId,correlationId,schemaVersion,attributes",
+    'delivery_task,task-import-1,TASK_FAILED,2026-12-05T09:00:00.000Z,wms,event-import-1,record-import-1,correlation-import-1,1.0,"{""reason"":""late_dispatch""}"'
+  ].join("\\n");
+  const eventBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
+    dataset: "ops.events", fileName: "ops-events.csv", csv: eventCsv
+  }});
+  assert.equal(eventBatch.status, 201, JSON.stringify(eventBatch.payload));
+  const eventCommitted = await call("/api/v1/imports/batches/" + eventBatch.payload.data.id + "/commit", { method: "POST", token: owner.accessToken });
+  assert.equal(eventCommitted.status, 200, JSON.stringify(eventCommitted.payload));
+  const opsEvents = await call("/api/v1/operations/events?entityType=delivery_task&eventType=TASK_FAILED", { token: owner.accessToken });
+  assert.equal(opsEvents.status, 200);assert.equal(opsEvents.payload.data.total, 1);
+
   const duplicateFile = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body });
   assert.equal(duplicateFile.status, 409);
   const invalidCsv = [
