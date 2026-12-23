@@ -54,3 +54,15 @@
 - Added the authenticated React workflow for channel/campaign setup, campaign spend, pseudonymous acquisitions, weighted attribution, monthly customer economics and metric history/detail.
 - Added cohort metric calculation, formula/lineage disclosure, loading/empty/error states and role-aware write controls.
 - Added route integration and responsive module styling. The backend CI run for commit 4d63030 passed 26 tests; a fresh Actions run is required for this full UI commit.
+
+
+## 2026-12-23 — GrowthPayback end-to-end slice and CI verification
+
+- Completed the authenticated React workflow for channel directory, campaigns, campaign spend, pseudonymous acquisitions, weighted attributions, monthly economics, metric calculation, saved history and snapshot detail.
+- Wired the GrowthPayback route and responsive styles into the existing React workspace.
+- Added HMAC-SHA-256 customer-key pseudonymisation with a tenant namespace. Production requires a dedicated `CUSTOMER_KEY_HASH_SECRET`; email-shaped key values are rejected.
+- Kept decimal arithmetic exact in metric calculations and in the frontend contribution display.
+- Added migration 005 to enforce append-only source rows for spend, acquisitions, attributions and monthly economics; metric runs remain immutable.
+- Expanded PostgreSQL integration tests for ingestion replay/conflicts, cross-tenant isolation, pseudonym separation, list/detail APIs, invalid month values and source/snapshot mutation rejection.
+- GitHub Actions run 51270109728 passed on head ac686de5df269945b47ab4f1250ab0470745f10f: 28 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
+- Documented boundaries: caller-supplied attribution weights, no clickstream inference, source acquisition deduplication remains upstream, no FX conversion and no external marketing/CRM connectors.
