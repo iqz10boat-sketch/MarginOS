@@ -13,17 +13,17 @@ const columns = {
   ],
   cost_metrics: [
     ["activityType", "Activity"], ["city", "City"], ["periodStart", "From"],
-    ["periodEnd", "To"], ["costPerCompletedActivity", "Cost / completed"], ["currency", "Currency"]
+    ["periodEnd", "To"], ["costPerCompletedActivity", "Cost / completed"], ["currency", "Currency"], ["formulaVersion", "Formula"]
   ],
   growth_metrics: [
     ["campaignName", "Campaign"], ["currency", "Currency"], ["customerAcquisitionCost", "CAC"],
     ["cacPaybackMonths", "Payback (months)"], ["recordedRetentionRate", "Retention (%)"],
-    ["economicsCoverageRate", "Coverage (%)"]
+    ["economicsCoverageRate", "Coverage (%)"], ["formulaVersion", "Formula"]
   ],
   scenario_runs: [
     ["name", "Scenario"], ["growthCurrency", "Growth currency"], ["projectedCac", "Projected CAC"],
     ["projectedPaybackMonths", "Payback (months)"], ["costCurrency", "Cost currency"],
-    ["projectedTotalCost", "Projected cost"]
+    ["projectedTotalCost", "Projected cost"], ["formulaVersion", "Formula"]
   ]
 };
 
