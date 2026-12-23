@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
 import { api } from "../api.js";
 
-const tabs = ["Invoices", "Vendors", "Purchase orders", "Goods received"];
-const routes = { "Invoices": "/invoices", "Vendors": "/vendors", "Purchase orders": "/purchase-orders", "Goods received": "/goods-received" };
+const tabs = ["Invoices", "Vendors", "Contracts", "Purchase orders", "Goods received"];
+const routes = { "Invoices": "/invoices", "Vendors": "/vendors", "Contracts": "/contracts", "Purchase orders": "/purchase-orders", "Goods received": "/goods-received" };
 const today = new Date().toISOString().slice(0, 10);
 
 const blankDraft = {
   name: "", taxId: "", email: "", defaultCurrency: "INR",
-  vendorId: "", poNumber: "", orderDate: today, currency: "INR",
+  vendorId: "", poNumber: "", orderDate: today, currency: "INR", contractId: "", contractRateId: "",
+  contractNumber: "", contractValidFrom: today, contractValidTo: "",
+  rateCode: "", rateDescription: "", rateUnit: "delivery", rateUnitPrice: "0.0000", rateEffectiveFrom: today, rateEffectiveTo: "",
   description: "", orderedQuantity: "1", unitPrice: "0.00",
   purchaseOrderId: "", purchaseOrderLineId: "", receiptNumber: "",
   acceptedQuantity: "0", rejectedQuantity: "0",
@@ -23,7 +25,12 @@ function toMoney(value) {
 export default function SpendGuard() {
   const [tab, setTab] = useState("Invoices");
   const [data, setData] = useState({ items: [], total: 0 });
-  const [references, setReferences] = useState({ vendors: [], purchaseOrders: [] });
+  const [references, setReferences] = useState({ vendors: [], purchaseOrders: [], contracts: [] });
+  const [contractRates, setContractRates] = useState([]);
+  const [selectedContract, setSelectedContract] = useState(null);
+  const [rateFormOpen, setRateFormOpen] = useState(false);
+  const [savingRate, setSavingRate] = useState(false);
+  const [rateDraft, setRateDraft] = useState({ rateCode: "", description: "", unit: "delivery", unitRate: "0.0000", effectiveFrom: today, effectiveTo: "" });
   const [loading, setLoading] = useState(true);
   const [referencesLoading, setReferencesLoading] = useState(false);
   const [error, setError] = useState("");
@@ -47,11 +54,12 @@ export default function SpendGuard() {
   async function loadReferences() {
     setReferencesLoading(true);
     try {
-      const [vendors, purchaseOrders] = await Promise.all([
+      const [vendors, purchaseOrders, contracts] = await Promise.all([
         api("/vendors?page=1&limit=100"),
-        api("/purchase-orders?page=1&limit=100")
+        api("/purchase-orders?page=1&limit=100"),
+        api("/contracts?page=1&limit=100")
       ]);
-      setReferences({ vendors: vendors.items, purchaseOrders: purchaseOrders.items });
+      setReferences({ vendors: vendors.items, purchaseOrders: purchaseOrders.items, contracts: contracts.items });
     } catch (err) {
       setError((current) => current || err.message);
     } finally { setReferencesLoading(false); }
@@ -80,20 +88,48 @@ export default function SpendGuard() {
       if (name === "vendorId") {
         const vendor = references.vendors.find((item) => item.id === value);
         next.currency = vendor?.default_currency ?? "INR";
+        next.contractId = "";
+        next.contractRateId = "";
+      }
+      if (name === "contractRateId") {
+        const rate = contractRates.find((item) => item.id === value);
+        if (rate) {
+          next.description = rate.description;
+          next.unitPrice = rate.unit_rate;
+        }
       }
       return next;
     });
+    if (name === "contractId") {
+      if (!value) {
+        setContractRates([]);
+        setDraft(current => ({ ...current, contractRateId: "" }));
+      } else {
+        api("/contracts/" + value + "/rates").then(result => {
+          const items = result.items || [];
+          setContractRates(items);
+          setDraft(current => {
+            const rate = items[0];
+            return { ...current, contractRateId: rate?.id || "", description: rate?.description || current.description, unitPrice: rate?.unit_rate || current.unitPrice };
+          });
+        }).catch(err => setError(err.message));
+      }
+    }
   }
 
   function openCreateForm() {
     setError("");
     setActionMessage("");
+    setSelectedContract(null);
+    setContractRates([]);
+    setRateFormOpen(false);
     setDraft((current) => ({
       ...blankDraft,
       vendorId: references.vendors[0]?.id ?? "",
       purchaseOrderId: references.purchaseOrders[0]?.id ?? "",
       purchaseOrderLineId: references.purchaseOrders[0]?.lines?.[0]?.id ?? "",
-      currency: references.vendors[0]?.default_currency ?? "INR"
+      currency: references.vendors[0]?.default_currency ?? "INR",
+      contractId: ""
     }));
     setFormOpen((value) => !value);
   }
@@ -104,7 +140,14 @@ export default function SpendGuard() {
     setError("");
     setActionMessage("");
     try {
-      if (tab === "Vendors") {
+      if (tab === "Contracts") {
+        await api("/contracts", { method: "POST", body: JSON.stringify({
+          vendorId: draft.vendorId, contractNumber: draft.contractNumber,
+          validFrom: draft.contractValidFrom, validTo: draft.contractValidTo || null,
+          currency: draft.currency
+        }) });
+        setActionMessage("Contract draft created. Add effective-dated rates, then activate it before creating a linked PO.");
+      } else if (tab === "Vendors") {
         await api("/vendors", {
           method: "POST",
           body: JSON.stringify({
@@ -123,7 +166,8 @@ export default function SpendGuard() {
             poNumber: draft.poNumber,
             orderDate: draft.orderDate,
             currency: draft.currency,
-            lines: [{ description: draft.description, quantity: draft.orderedQuantity, unitPrice: draft.unitPrice }]
+            contractId: draft.contractId || null,
+            lines: [{ description: draft.description, quantity: draft.orderedQuantity, unitPrice: draft.unitPrice, contractRateId: draft.contractId ? draft.contractRateId : null }]
           })
         });
         setActionMessage("Purchase order created with its line record.");
@@ -172,6 +216,7 @@ export default function SpendGuard() {
       }
       setFormOpen(false);
       setDraft(blankDraft);
+      setContractRates([]);
       await Promise.all([load(), loadReferences()]);
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
@@ -218,7 +263,8 @@ export default function SpendGuard() {
     "Invoices": "Create invoice",
     "Vendors": "Add vendor",
     "Purchase orders": "Create PO",
-    "Goods received": "Record receipt"
+    "Goods received": "Record receipt",
+    "Contracts": "Create contract"
   }[tab];
 
   return <section className="page-section">
