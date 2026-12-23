@@ -27,7 +27,7 @@ const schemas = {
     schema: z.object({
       sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
       occurredOn:date,category:z.string().trim().min(1).max(100),description:z.string().trim().max(240).nullable().optional(),
-      amount,currency,costScope:z.enum(["direct","shared"]),activityType:z.enum(activityTypes),
+      amount:money,currency,costScope:z.enum(["direct","shared"]),activityType:z.enum(activityTypes),
       activityId:z.string().uuid().nullable().optional(),allocationBasis:z.enum(["completed_activities"]).nullable().optional(),
       city:z.string().trim().max(120).nullable().optional(),warehouse:z.string().trim().max(120).nullable().optional(),vendorId:z.string().uuid().nullable().optional()
     }).strict()
