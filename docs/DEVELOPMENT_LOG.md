@@ -87,4 +87,4 @@
 - Added row-by-row validation and preview. Duplicate source identifiers within one upload are flagged before commit.
 - Added staging, detail, listing and commit endpoints. Commit calls existing domain services using the same tenant transaction, so one bad reference or domain conflict rolls back the complete batch.
 - Added a React staging workflow with template column guidance, history, SHA-256 identity, preview errors and explicit commit action.
-- CI verification is pending on feature/data-imports-staging. Invoice/PO/GRN, acquisition/economics and external provider imports remain out of scope.
+- GitHub Actions run 51320006549 passed on feature head 13e69163d838d64599e0d4a0a46a18794e16c971: 45 tests passed, 0 failed, 0 skipped; migration 007_data_imports applied; static checks and the React production build passed. The PL/pgSQL trigger was split by table type after the first integration run exposed a record-field mismatch. The Vite build reports a main chunk over 500 kB; route-level code splitting remains a performance follow-up. Invoice/PO/GRN, acquisition/economics and external provider imports remain out of scope.
