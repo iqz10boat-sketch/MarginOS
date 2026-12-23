@@ -9,6 +9,15 @@ const currencies=["INR","USD","EUR","GBP"];
 const empty={items:[],total:0};
 const shown=(v)=>v===null||v===undefined||v===""?"—":v;
 const money=(v,c)=>v===null||v===undefined?"—":c+" "+v;
+const difference=(left,right)=>{
+ const cents=value=>{
+  const [whole,fraction=""]=String(value).split(".");
+  return BigInt(whole)*100n+BigInt((fraction+"00").slice(0,2));
+ };
+ let amount=cents(left)-cents(right);
+ const negative=amount<0n;if(negative)amount=-amount;
+ return (negative?"-":"")+(amount/100n).toString()+"."+(amount%100n).toString().padStart(2,"0");
+};
 const dateTime=(v)=>v?new Date(v).toLocaleString():"—";
 const channelBlank=()=>({channelCode:"",name:""});
 const campaignBlank=()=>({channelId:"",campaignCode:id("campaign"),name:""});
@@ -199,7 +208,7 @@ export default function GrowthPayback(){
    {tab==="campaigns"&&<div className="table-wrap"><table><thead><tr><th>CAMPAIGN</th><th>CODE</th><th>CHANNEL</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>{campaigns.items.map(x=><tr key={x.id}><td><strong>{x.name}</strong></td><td>{x.campaign_code}</td><td>{x.channel_name}</td><td>{x.status}</td><td>{dateTime(x.created_at)}</td></tr>)}</tbody></table>{!campaigns.items.length&&<div className="table-state">No campaigns. Create a channel first.</div>}</div>}
    {tab==="spend"&&<div className="table-wrap"><table><thead><tr><th>DATE</th><th>CAMPAIGN</th><th>SOURCE</th><th>AMOUNT</th><th>CITY</th></tr></thead><tbody>{spends.items.map(x=><tr key={x.id}><td>{x.occurred_on}</td><td>{x.campaign_name}</td><td><strong>{x.source_record_id}</strong><small className="cell-sub">{x.source_system}</small></td><td>{x.currency} {x.amount}</td><td>{shown(x.city)}</td></tr>)}</tbody></table>{!spends.items.length&&<div className="table-state">No spend records.</div>}</div>}
    {tab==="acquisitions"&&<div className="table-wrap"><table><thead><tr><th>ACQUIRED</th><th>CITY</th><th>CATEGORY</th><th>METHOD</th><th>CAMPAIGN ALLOCATIONS</th></tr></thead><tbody>{acquisitions.items.map(x=><tr key={x.id}><td>{x.acquired_at}</td><td>{shown(x.city)}</td><td>{shown(x.product_category)}</td><td>{x.attribution_method.replaceAll("_"," ")}</td><td>{x.attributed_campaign_count}</td></tr>)}</tbody></table>{!acquisitions.items.length&&<div className="table-state">No acquisitions yet.</div>}</div>}
-   {tab==="economics"&&<div className="table-wrap"><table><thead><tr><th>MONTH</th><th>ACQUISITION</th><th>REVENUE</th><th>VARIABLE COSTS</th><th>CONTRIBUTION</th><th>STATUS</th></tr></thead><tbody>{economics.items.map(x=><tr key={x.id}><td>{x.month_start}</td><td>{x.acquisition_id.slice(0,8)}</td><td>{x.currency} {x.subscription_revenue}</td><td>{x.currency} {x.variable_costs}</td><td>{x.currency} {(Number(x.subscription_revenue)-Number(x.variable_costs)).toFixed(2)}</td><td>{x.status}</td></tr>)}</tbody></table>{!economics.items.length&&<div className="table-state">No monthly economics records.</div>}</div>}
+   {tab==="economics"&&<div className="table-wrap"><table><thead><tr><th>MONTH</th><th>ACQUISITION</th><th>REVENUE</th><th>VARIABLE COSTS</th><th>CONTRIBUTION</th><th>STATUS</th></tr></thead><tbody>{economics.items.map(x=><tr key={x.id}><td>{x.month_start}</td><td>{x.acquisition_id.slice(0,8)}</td><td>{x.currency} {x.subscription_revenue}</td><td>{x.currency} {x.variable_costs}</td><td>{x.currency} {difference(x.subscription_revenue,x.variable_costs)}</td><td>{x.status}</td></tr>)}</tbody></table>{!economics.items.length&&<div className="table-state">No monthly economics records.</div>}</div>}
    {tab==="history"&&<div className="table-wrap"><table><thead><tr><th>CAMPAIGN</th><th>ACQUISITION WINDOW</th><th>MONTH</th><th>CAC</th><th>PAYBACK</th><th>RETENTION</th><th>CREATED</th><th></th></tr></thead><tbody>{runs.items.map(x=><tr key={x.id}><td>{x.campaign_name}</td><td>{x.acquisition_period_start} – {x.acquisition_period_end}</td><td>{x.contribution_month}</td><td>{money(x.customer_acquisition_cost,x.currency)}</td><td>{x.cac_payback_months===null?"—":x.cac_payback_months+" mo"}</td><td>{x.recorded_retention_rate===null?"—":x.recorded_retention_rate+"%"}</td><td>{dateTime(x.created_at)}</td><td><button className="table-action" onClick={()=>viewRun(x.id)}>View</button></td></tr>)}</tbody></table>{!runs.items.length&&<div className="table-state">No metric runs saved.</div>}</div>}
    {loading&&<div className="table-state">Refreshing GrowthPayback records…</div>}
    <div className="panel-foot"><span>Formula versioned · Immutable snapshots · Source lineage</span><span>Exact currency match · No FX</span></div>
