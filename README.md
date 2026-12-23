@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation/SpendGuard, OpsRadar, Cost Intelligence and GrowthPayback have CI-verified API/UI vertical slices. Scenario Lab's connected API/UI increment is on `feature/scenario-lab-complete`; its CI verification is pending.
+> Current delivery status: foundation/SpendGuard, OpsRadar, Cost Intelligence and GrowthPayback have CI-verified API/UI vertical slices. Scenario Lab's first connected API/UI vertical slice passed GitHub Actions run 51314209764: 34 tests passed, 0 failed, 0 skipped; all migrations, static checks and the production frontend build passed.
 
 ## Implemented in this branch
 
@@ -19,7 +19,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
 - Cost Intelligence activity/cost/budget workflows and saved decimal-safe cost-per-completed-activity snapshots with source lineage.
-- GrowthPayback channel/campaign, spend, pseudonymous acquisition, weighted attribution and monthly customer economics workflows, with CAC, contribution, recorded retention, coverage and payback snapshots.\n- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection (feature-branch CI verification pending).
+- GrowthPayback channel/campaign, spend, pseudonymous acquisition, weighted attribution and monthly customer economics workflows, with CAC, contribution, recorded retention, coverage and payback snapshots.\n- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection.\n- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection (feature-branch CI verification pending).
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
@@ -76,7 +76,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified (29 tests, no failures or skips). Its explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Evidence Copilot, Data Imports, Reports, audit querying and user administration are not implemented yet. Scenario Lab is connected on the current feature branch and awaits CI verification and merge.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified (29 tests, no failures or skips). Its explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Evidence Copilot, Data Imports, Reports, audit querying and user administration are not implemented yet. Scenario Lab's first vertical slice is CI-verified (34 tests, 0 failures/skips) but remains a deterministic what-if tool, not a forecast or causal model.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.

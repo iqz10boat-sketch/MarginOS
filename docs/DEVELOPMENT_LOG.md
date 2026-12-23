@@ -76,4 +76,4 @@
 - Corrected role permissions so scenario authors can read their runs and read-only reviewers can inspect them without write access.
 - Replaced the Scenario Lab placeholder with a React workflow to select baselines, change bounded assumptions, save simulations and inspect baseline-versus-simulated results.
 - Added decimal-engine unit tests and PostgreSQL integration coverage for scenario calculations, baseline discovery, tenant isolation and append-only persistence.
-- CI verification is pending on `feature/scenario-lab-complete`; no production-readiness claim is made.
+- GitHub Actions run 51314209764 passed on final feature head 4a9f561cbdcafc595a85f633db9b3cec3c148ff0: 34 tests passed, 0 failed, 0 skipped; migrations 001–006 applied; static checks and the React production build passed. Vite reported a 662.66 kB minified main JS chunk, so route-level code splitting remains a frontend performance follow-up. This is not production certification.

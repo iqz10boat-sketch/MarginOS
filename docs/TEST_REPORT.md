@@ -45,4 +45,4 @@ The connected Scenario Lab implementation is on `feature/scenario-lab-complete`.
 
 - Unit tests cover Decimal-based growth/cost sensitivity, unavailable denominators, baseline payback and retention bounds.
 - PostgreSQL integration coverage exercises the end-to-end GrowthPayback/Cost Intelligence baseline path, saved scenario list/detail, cross-tenant isolation and database-enforced immutable snapshots.
-- The branch's GitHub Actions result is pending. This section will be updated with the run ID and exact pass/fail/skip counts after CI completes.
+- Final feature head `4a9f561cbdcafc595a85f633db9b3cec3c148ff0` passed GitHub Actions run [51314209764](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51314209764). The full suite reported 34 passed, 0 failed and 0 skipped. CI applied migrations 001–006, including `006_scenario_lab`, then passed API static checks and the React production build. The Vite build emits a 662.66 kB minified main JS chunk warning; code splitting remains a performance follow-up.

@@ -92,7 +92,7 @@ Contracts/rates CRUD, CSV import staging, Evidence Copilot, report generation, a
 | GET | /costs/records | cost.read | List tenant cost records |
 | POST | /costs/budgets | cost.write | Create a planned cost baseline |
 | GET | /costs/budgets | cost.read | List budget baselines |
-| POST | /costs/metrics/calculate | cost.read | Calculate and persist a cost metric snapshot |
+| POST | /costs/metrics/calculate | cost.write | Calculate and persist a cost metric snapshot |
 | GET | /costs/metrics/runs | cost.read | List saved metric runs |
 | GET | /costs/metrics/runs/:runId | cost.read | Retrieve a saved metric snapshot |
 
