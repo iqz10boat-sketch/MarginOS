@@ -99,3 +99,14 @@
 - Added tenant-scoped create/list/detail APIs and a React report builder/history view.
 - Saved report snapshots store parameters, formula version, results and explicit source lineage. No FX conversion or causal claims are made.
 - Combined CI verification pending.
+
+
+## 2026-12-23 — SpendGuard contract/rate integration
+
+- Added migration 010: contracts linked to purchase orders; contract rate snapshots on PO lines; date-window overlap guard and append-only rate rows; contract status lifecycle enforcement.
+- Added authenticated contract list/create, rate list/create and contract status APIs.
+- Extended purchase-order creation to require an active same-vendor/same-currency contract and a rate effective on the order date; unit rate must match exactly.
+- Extended PO list/detail payloads with line and contract rate provenance; reconciliation emits CONTRACT_RATE_MISMATCH with source contract-rate evidence.
+- Added SpendGuard Contracts tab to create draft contracts, add rates and activate rate cards; purchase order form can select an active contract and its effective rate.
+- New contract integration test covers effective date periods, overlapping rate rejection, active-state restrictions, PO rate mismatch and invoice reconciliation.
+- Initial CI applied migration 010 but failed due escaped template delimiters in the new route; corrected at commit 88d50193a927bab1f31531afbeeef811d8986194. Latest verification pending.
