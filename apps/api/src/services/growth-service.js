@@ -1,4 +1,5 @@
-import {createHash} from "node:crypto";
+import {createHash,createHmac} from "node:crypto";
+import {env} from "../config/env.js";
 import Decimal from "decimal.js";
 import {writeAudit} from "../lib/audit.js";
 import {badRequest,conflict,notFound} from "../lib/errors.js";
@@ -6,6 +7,7 @@ import {calculateGrowthMetrics} from "./growth-engine.js";
 
 const methods=["first_touch","last_touch","linear","manual"];
 const sha256=value=>createHash("sha256").update(value).digest("hex");
+const customerKeyHash=(tenantId,value)=>createHmac("sha256",env.CUSTOMER_KEY_HASH_SECRET||env.JWT_ACCESS_SECRET).update(tenantId+":customer-key:"+value).digest("hex");
 function canonical(value) {
   if(Array.isArray(value))return value.map(canonical);
   if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])]));
@@ -95,7 +97,7 @@ export async function createAcquisition(client,{tenantId,actorId,requestId,body}
   const inserted=await client.query(
     `INSERT INTO customer_acquisitions(tenant_id,customer_key_hash,source_system,source_record_id,payload_hash,acquired_at,city,product_category,attribution_method,created_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING RETURNING *`,
-    [tenantId,sha256(tenantId+":customer-key:"+body.pseudonymousCustomerKey),body.sourceSystem,body.sourceRecordId,hashValue,body.acquiredAt,body.city??null,body.productCategory??null,body.attributionMethod,actorId]
+    [tenantId,customerKeyHash(tenantId,body.pseudonymousCustomerKey),body.sourceSystem,body.sourceRecordId,hashValue,body.acquiredAt,body.city??null,body.productCategory??null,body.attributionMethod,actorId]
   );
   let acquisition=inserted.rows[0],duplicate=false;
   if(!acquisition){acquisition=await sourceReplay(client,{tenantId,sourceSystem:body.sourceSystem,sourceRecordId:body.sourceRecordId,hashValue,table:"customer_acquisitions"});duplicate=true;}
