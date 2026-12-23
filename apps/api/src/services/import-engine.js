@@ -186,7 +186,7 @@ const templates = {
     required: ["sourceSystem","sourceRecordId","vendorSourceRecordId","poNumber","orderDate","currency","linesJson"],
     optional: [],
     columns: ["sourceSystem","sourceRecordId","vendorSourceRecordId","poNumber","orderDate","currency","linesJson"],
-    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    toBody(row) { const {linesJson,...rest}=row; return {...rest,lines:parseJsonCell(linesJson,"linesJson")}; },
     schema: z.object({
       sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
       vendorSourceRecordId: requiredText(160), poNumber: requiredText(80),
@@ -202,7 +202,7 @@ const templates = {
     required: ["sourceSystem","sourceRecordId","purchaseOrderSourceRecordId","receiptNumber","receivedAt","linesJson"],
     optional: [],
     columns: ["sourceSystem","sourceRecordId","purchaseOrderSourceRecordId","receiptNumber","receivedAt","linesJson"],
-    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    toBody(row) { const {linesJson,...rest}=row; return {...rest,lines:parseJsonCell(linesJson,"linesJson")}; },
     schema: z.object({
       sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
       purchaseOrderSourceRecordId: requiredText(160), receiptNumber: requiredText(80),
@@ -218,7 +218,7 @@ const templates = {
     required: ["sourceSystem","sourceRecordId","vendorSourceRecordId","purchaseOrderSourceRecordId","invoiceNumber","invoiceDate","currency","subtotal","taxTotal","additionalCharges","totalAmount","linesJson"],
     optional: [],
     columns: ["sourceSystem","sourceRecordId","vendorSourceRecordId","purchaseOrderSourceRecordId","invoiceNumber","invoiceDate","currency","subtotal","taxTotal","additionalCharges","totalAmount","linesJson"],
-    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    toBody(row) { const {linesJson,...rest}=row; return {...rest,lines:parseJsonCell(linesJson,"linesJson")}; },
     schema: z.object({
       sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
       vendorSourceRecordId: requiredText(160), purchaseOrderSourceRecordId: requiredText(160),
