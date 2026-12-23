@@ -235,3 +235,22 @@
 .copilot-citation strong{font-size:10px;color:#cfdeeb;overflow-wrap:anywhere}
 .copilot-citation small{font-size:8px;color:#8099ad;overflow-wrap:anywhere}
 @media(max-width:760px){.copilot-query-body,.copilot-answer-body{padding:11px}.copilot-filter-grid{grid-template-columns:1fr}.copilot-query-footer{align-items:stretch;flex-direction:column}.copilot-citation{align-items:flex-start;flex-direction:column}}
+
+
+/* Workspace Settings */
+.settings-workspace,.settings-members{margin-top:17px}
+.settings-workspace .panel-head,.settings-members .panel-head{padding:16px}
+.settings-workspace .panel-head h2,.settings-members .panel-head h2{font-size:14px;margin:5px 0}
+.settings-workspace .panel-head p,.settings-members .panel-head p{font-size:9px;margin:0}
+.settings-form-body{padding:16px;display:flex;flex-direction:column;gap:15px}
+.settings-form-body>label{display:grid;gap:7px;color:#aabbd0;font-size:10px;font-weight:600;max-width:620px}
+.settings-form-body input,.settings-select{min-width:0;border:1px solid #344a61;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:9px 10px;font-size:10px}
+.settings-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid #2d4054;background:#2d4054;border-radius:8px;overflow:hidden}
+.settings-meta>div{display:flex;flex-direction:column;gap:5px;background:#112136;padding:11px;min-width:0}
+.settings-meta small{font-size:8px;letter-spacing:.1em;color:#7f96ad}
+.settings-meta strong{font-size:10px;color:#c9d7e5;overflow-wrap:anywhere}
+.settings-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #283d52;padding-top:13px}
+.settings-actions>.muted,.settings-readonly-note{font-size:9px}
+.settings-member-summary{display:flex;gap:17px;flex-wrap:wrap;padding:11px 16px;color:#8fa5b9;font-size:9px;border-bottom:1px solid #27394e}
+.settings-select{max-width:170px}
+@media(max-width:760px){.settings-form-body{padding:11px}.settings-meta{grid-template-columns:1fr}.settings-actions{align-items:stretch;flex-direction:column}.settings-member-summary{padding:10px}.settings-select{max-width:140px}}
