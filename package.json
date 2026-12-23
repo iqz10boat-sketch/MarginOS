@@ -23,6 +23,6 @@
     "demo:seed": "node scripts/seed-demo.js"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^10.1.0"
   }
 }
