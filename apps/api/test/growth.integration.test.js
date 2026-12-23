@@ -142,4 +142,20 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
  await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
   "UPDATE growth_metric_runs SET attributed_spend=0 WHERE tenant_id=$1 AND id=$2",[owner.tenant.id,metric.payload.data.id]
  ),owner.user.id),/immutable snapshots/);
+ await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+  "UPDATE marketing_spend SET amount=0 WHERE tenant_id=$1 AND source_system=$2 AND source_record_id=$3",
+  [owner.tenant.id,spendBody.sourceSystem,spendBody.sourceRecordId]
+ ),owner.user.id),/GrowthPayback source records are append-only/);
+ await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+  "UPDATE customer_acquisitions SET city='Mutated' WHERE tenant_id=$1 AND source_record_id=$2",
+  [owner.tenant.id,acquisitionPayloads[0].sourceRecordId]
+ ),owner.user.id),/GrowthPayback source records are append-only/);
+ await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+  "UPDATE customer_monthly_economics SET subscription_revenue=0 WHERE tenant_id=$1 AND source_record_id=$2",
+  [owner.tenant.id,economicsBodies[0].sourceRecordId]
+ ),owner.user.id),/GrowthPayback source records are append-only/);
+ await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+  "DELETE FROM acquisition_attributions WHERE tenant_id=$1 AND acquisition_id=$2",
+  [owner.tenant.id,acquisitions[0].id]
+ ),owner.user.id),/GrowthPayback source records are append-only/);
 });
