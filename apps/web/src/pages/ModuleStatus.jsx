@@ -10,8 +10,7 @@ const roadmap = [
   { name: "Data Imports", path: "/imports", status: "ACTIVE", description: "Staged CSV validation and atomic ingestion into cost, growth and operations records." },
   { name: "Reports", path: "/reports", status: "ACTIVE", description: "Immutable finance, growth, operations and workspace report snapshots." },
   { name: "Settings", path: "/settings", status: "ACTIVE", description: "Workspace profile and tenant-scoped member role/status administration." },
-  { name: "Evidence Copilot", path: "/copilot", status: "PLANNED", description: "Controlled natural-language analysis over authorised, evidence-linked queries." },
-  { name: "Data Imports", path: "/imports", status: "PLANNED", description: "Staged mapping, validation, preview and controlled import commit." },
+  { name: "Evidence Copilot", path: "/copilot", status: "ACTIVE", description: "Fixed, permission-checked, read-only evidence queries with source citations and query audit." },
 ];
 
 export default function ModuleStatus({ overview = false, title }) {
