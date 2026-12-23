@@ -117,8 +117,9 @@ export function parseAndValidateImport(dataset,csv) {
     if (cells.length!==headers.length) errors.push({message:"Column count does not match the header"});
     const normalized={};
     for (const header of definition.headers) {
-      if (!headers.includes(header)) continue;
-      normalized[header]=normalizeCell(header,raw[header]??"");
+      if (header==="schemaVersion" && !headers.includes(header)) normalized[header]="1.0";
+      else if (header==="attributes" && !headers.includes(header)) normalized[header]={};
+      else normalized[header]=normalizeCell(header,headers.includes(header)?(raw[header]??""):"");
     }
     if (dataset==="ops.events" && typeof normalized.attributes==="string") {
       try { normalized.attributes=normalized.attributes ? JSON.parse(normalized.attributes) : {}; }
