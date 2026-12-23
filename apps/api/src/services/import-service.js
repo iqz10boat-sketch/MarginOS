@@ -76,7 +76,7 @@ export async function commitImportBatch(client,{tenantId,actorId,requestId,batch
     else throw badRequest("Unsupported import dataset");
     const duplicate=Boolean(result.duplicate);
     if(duplicate)duplicates++;else imported++;
-    const resourceId=result.activity?.id??result.record?.id??result.record?.id??result.event?.id??result.id??null;
+    const resourceId=result.activity?.id??result.record?.id??result.event?.id??result.id??null;
     await client.query(
       "UPDATE import_batch_rows SET status=$3,result_resource_id=$4 WHERE tenant_id=$1 AND id=$2",
       [tenantId,row.id,duplicate?"duplicate":"committed",resourceId]
