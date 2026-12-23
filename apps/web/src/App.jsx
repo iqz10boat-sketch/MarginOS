@@ -9,6 +9,7 @@ import GrowthPayback from "./pages/GrowthPayback.jsx";
 import ScenarioLab from "./pages/ScenarioLab.jsx";
 import AuditLog from "./pages/AuditLog.jsx";
 import DataImports from "./pages/DataImports.jsx";
+import Reports from "./pages/Reports.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
 
 function Protected({ children }) {
@@ -29,7 +30,7 @@ export default function App() {
       <Route path="scenario-lab" element={<ScenarioLab />} />
       <Route path="copilot" element={<ModuleStatus title="Evidence Copilot" />} />
       <Route path="imports" element={<DataImports />} />
-      <Route path="reports" element={<ModuleStatus title="Reports" />} />
+      <Route path="reports" element={<Reports />} />
       <Route path="audit" element={<AuditLog />} />
       <Route path="settings" element={<ModuleStatus title="Settings" />} />
     </Route>
