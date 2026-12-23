@@ -254,3 +254,25 @@
 .settings-member-summary{display:flex;gap:17px;flex-wrap:wrap;padding:11px 16px;color:#8fa5b9;font-size:9px;border-bottom:1px solid #27394e}
 .settings-select{max-width:170px}
 @media(max-width:760px){.settings-form-body{padding:11px}.settings-meta{grid-template-columns:1fr}.settings-actions{align-items:stretch;flex-direction:column}.settings-member-summary{padding:10px}.settings-select{max-width:140px}}
+
+
+/* Credit Notes */
+.credit-create,.credit-detail,.credit-history{margin-top:17px}
+.credit-create .panel-head,.credit-detail .panel-head,.credit-history .panel-head{padding:16px}
+.credit-create .panel-head h2,.credit-detail .panel-head h2,.credit-history .panel-head h2{font-size:14px;margin:5px 0}
+.credit-create .panel-head p,.credit-detail .panel-head p{font-size:9px;margin:0}
+.credit-form-grid{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.credit-form-grid label{display:grid;gap:7px;color:#aabbd0;font-size:10px;font-weight:600}
+.credit-form-grid input,.credit-form-grid select{min-width:0;width:100%;border:1px solid #344a61;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:10px;font-size:10px}
+.credit-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0 16px 14px;border:1px solid #2e465a;border-radius:8px;background:#2e465a;overflow:hidden}
+.credit-summary>div{display:flex;flex-direction:column;gap:5px;padding:11px;background:#112338}
+.credit-summary small{font-size:8px;letter-spacing:.1em;color:#8198ad}
+.credit-summary strong{font-size:12px;color:#d6e3ed;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.credit-form-footer{padding:13px 16px;border-top:1px solid #2b4055;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.credit-form-footer>.muted{font-size:9px}
+.credit-detail-footer{padding:13px 16px;border-top:1px solid #2b4055;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.credit-detail-footer>div:first-child{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.credit-detail-footer small{font-size:8px;color:#8299ad;letter-spacing:.1em}
+.credit-detail-footer strong{font-size:11px;color:#d5e0eb}
+.credit-detail-footer>div:last-child{display:flex;gap:8px}
+@media(max-width:760px){.credit-form-grid{grid-template-columns:1fr;padding:11px}.credit-summary{grid-template-columns:1fr 1fr;margin:0 11px 11px}.credit-form-footer,.credit-detail-footer{align-items:stretch;flex-direction:column;padding:11px}.credit-detail-footer>div:last-child{justify-content:flex-end}}
