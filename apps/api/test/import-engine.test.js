@@ -11,7 +11,7 @@ test("CSV import parser handles quoted commas, CRLF and optional columns", () =>
   assert.equal(result.rowCount, 1);
   assert.equal(result.validRowCount, 1);
   assert.equal(result.rows[0].normalizedRow.city, "Hyderabad, Telangana");
-  assert.equal(result.rows[0].normalizedRow.productCategory, null);
+  assert.equal(result.rows[0].normalizedRow.productCategory, undefined);
   assert.equal(sha256(csv).length, 64);
 });
 
