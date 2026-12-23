@@ -48,18 +48,19 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 
 ### GrowthPayback semantics
 
-- CAC = campaign spend in the selected acquisition date window divided by attributed customer equivalents. Multi-touch weights allocate fractional equivalents.
+- CAC = campaign spend in the selected acquisition date window divided by campaign-attributed customer equivalents. Multi-campaign attributions contribute fractional equivalents to each selected campaign.
 - Monthly contribution = subscription revenue less configured variable costs, multiplied by the campaign attribution weight.
 - Monthly contribution per active customer uses active matching-currency equivalents as its denominator.
 - Recorded retention = active divided by active plus cancelled known matching-currency equivalents. Missing and foreign-currency records are disclosed separately, not silently counted as churn.
 - CAC payback months = CAC divided by monthly contribution per active customer, only when contribution is positive.
-- Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
-- Customer source keys are SHA-256 hashed with a tenant namespace before persistence, preventing identical inputs from creating a cross-tenant linkable digest. Send only opaque pseudonymous keys, never direct PII.
+- Attribution is supplied by the caller; this slice does not collect click/touchpoint history or infer the first/last interaction. `first_touch` and `last_touch` require one campaign at weight 1; `linear` requires equal weights; `manual` accepts positive weights that total exactly 1.
+- Recorded retention is a single selected-month status ratio, not a longitudinal retention curve. Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
+- Customer source keys are SHA-256 hashed with a tenant namespace before persistence, so an identical key does not yield a cross-tenant-equal digest. This is pseudonymisation, not anonymisation or encryption; treat the digest as sensitive and send opaque source keys, never direct PII.
 - Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
 ## Not yet exposed
 
-Contracts/rates CRUD, imports, cost, operations events, growth/cohorts, scenarios, reports, audit querying, Copilot tools and user administration are not yet API-complete.
+Contracts/rates CRUD, CSV import staging, Scenario Lab, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
 
 ## Cost Intelligence
 
