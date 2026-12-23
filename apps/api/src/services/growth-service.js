@@ -95,7 +95,7 @@ export async function createAcquisition(client,{tenantId,actorId,requestId,body}
   const inserted=await client.query(
     `INSERT INTO customer_acquisitions(tenant_id,customer_key_hash,source_system,source_record_id,payload_hash,acquired_at,city,product_category,attribution_method,created_by)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING RETURNING *`,
-    [tenantId,sha256(body.pseudonymousCustomerKey),body.sourceSystem,body.sourceRecordId,hashValue,body.acquiredAt,body.city??null,body.productCategory??null,body.attributionMethod,actorId]
+    [tenantId,sha256(tenantId+":customer-key:"+body.pseudonymousCustomerKey),body.sourceSystem,body.sourceRecordId,hashValue,body.acquiredAt,body.city??null,body.productCategory??null,body.attributionMethod,actorId]
   );
   let acquisition=inserted.rows[0],duplicate=false;
   if(!acquisition){acquisition=await sourceReplay(client,{tenantId,sourceSystem:body.sourceSystem,sourceRecordId:body.sourceRecordId,hashValue,table:"customer_acquisitions"});duplicate=true;}
