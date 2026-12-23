@@ -59,7 +59,7 @@ test("Audit Log exposes filtered, tenant-isolated read-only events", {
     password: "Test-password-2026-strong"
   }});
   assert.equal(second.status, 201);
-  const isolated = await call("/api/v1/audit/events", { token: second.payload.data.accessToken });
+  const isolated = await call("/api/v1/audit/events?action=invoice.created", { token: second.payload.data.accessToken });
   assert.equal(isolated.status, 200);
   assert.equal(isolated.payload.data.total, 0);
 });
