@@ -184,3 +184,24 @@
 .import-row-details pre{max-width:500px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1927;border:1px solid #2e4358;border-radius:6px;padding:9px;color:#b8c8d7;font-size:9px}
 .import-errors{margin:0;padding-left:15px;color:#e6b879;font-size:9px;line-height:1.5}
 @media(max-width:760px){.import-form-body{grid-template-columns:1fr;padding:11px}.import-form-actions{align-items:stretch;flex-direction:column}.import-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Reports */
+.report-builder,.report-result,.report-history{margin-top:17px}
+.report-builder-body{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.report-builder-body label{display:grid;gap:7px;color:#aabbd0;font-size:10px;font-weight:600}
+.report-builder-body input,.report-builder-body select{min-width:0;width:100%;border:1px solid #344a61;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:10px;font-size:10px}
+.report-builder-body label small{font-size:9px;color:#8399ae;font-weight:400}
+.report-builder-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #293c50;padding-top:13px}
+.report-builder-actions>.muted{font-size:9px}
+.report-result .panel-head,.report-history .panel-head{padding:16px}
+.report-result .panel-head h2,.report-history .panel-head h2{font-size:14px;margin:5px 0}
+.report-result .panel-head p{font-size:9px;margin:0}
+.report-result-body{padding:17px;display:flex;flex-direction:column;gap:16px}
+.report-section{display:flex;flex-direction:column;gap:9px}
+.report-section h3{font-size:12px;color:#c9d7e3;margin:0}
+.report-subsections{display:flex;flex-direction:column;gap:13px}
+.report-value{display:inline-flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #2d4258;border-radius:7px;background:#102036;max-width:100%}
+.report-value small{font-size:8px;letter-spacing:.1em;color:#8399af}
+.report-value strong{font-size:12px;color:#d6e2ed;overflow-wrap:anywhere}
+@media(max-width:760px){.report-builder-body{grid-template-columns:1fr;padding:11px}.report-builder-actions{align-items:stretch;flex-direction:column}.report-result-body{padding:11px}}
