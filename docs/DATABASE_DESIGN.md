@@ -44,3 +44,9 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 - `marketing_spend`, `customer_acquisitions`, `acquisition_attributions` and `customer_monthly_economics` are append-only at the database trigger layer. No in-product correction/supersession workflow exists yet; authorised corrections require a controlled operator migration/rebuild.
 - `growth_metric_runs` stores immutable formula-versioned CAC, contribution, recorded retention, coverage and payback snapshots with source lineage.
 - Every GrowthPayback table uses ENABLE/FORCE ROW LEVEL SECURITY.
+
+
+## Scenario Lab and Audit Log
+
+- `scenario_runs` stores an immutable what-if result with name, tenant-owned GrowthPayback baseline, optional Cost Intelligence baseline, formula version, assumptions, results and inherited source lineage. RLS is enabled and forced; a database trigger rejects updates and deletes.
+- Audit Log reads the existing append-only `audit_events` table through a tenant-scoped, paginated query. The API exposes no mutation route.
