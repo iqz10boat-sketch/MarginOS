@@ -23,7 +23,7 @@ function permissionFor(sourceType,kind) {
 router.get("/capabilities",asyncRoute(async(req,res)=>{
   const templates=Object.entries(IMPORT_TEMPLATES).map(([id,item])=>({
     id,title:item.title,description:item.description,requiredColumns:item.required,
-    optionalColumns:item.optional,columns:item.columns,
+    optionalColumns:item.optional,columns:item.columns,exampleCsv:item.exampleCsv??null,
     canRead:hasPermission(req.auth.role,item.readPermission),
     canImport:hasPermission(req.auth.role,item.writePermission)
   }));

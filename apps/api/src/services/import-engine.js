@@ -177,6 +177,7 @@ const templates = {
       defaultCurrency: currency, email: z.string().email().max(254).optional().nullable()
     }).strict(),
     toBody: row => row, idempotencyField: "sourceRecordId"
+    exampleCsv: "sourceSystem,sourceRecordId,name,taxId,defaultCurrency,email\nyour_erp,vendor-001,Example Maintenance Services,GSTIN-EXAMPLE-001,INR,accounts@example.test\n",
   },
   spend_purchase_order: {
     title: "SpendGuard purchase order",
@@ -192,6 +193,7 @@ const templates = {
       orderDate: date, currency, lines: poLinesSchema
     }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
     idempotencyField: "sourceRecordId"
+    exampleCsv: "sourceSystem,sourceRecordId,vendorSourceRecordId,poNumber,orderDate,currency,linesJson\nyour_erp,po-001,vendor-001,PO-EXAMPLE-001,2026-12-01,INR,\"[{\"\"lineId\"\":\"\"line-001\"\",\"\"description\"\":\"\"Maintenance service\"\",\"\"quantity\"\":\"\"10\"\",\"\"unitPrice\"\":\"\"100.00\"\"}]\"\n",
   },
   spend_goods_receipt: {
     title: "SpendGuard goods receipt",
@@ -207,6 +209,7 @@ const templates = {
       receivedAt: datetime, lines: receiptLinesSchema
     }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
     idempotencyField: "sourceRecordId"
+    exampleCsv: "sourceSystem,sourceRecordId,purchaseOrderSourceRecordId,receiptNumber,receivedAt,linesJson\nyour_erp,grn-001,po-001,GRN-EXAMPLE-001,2026-12-02T10:00:00Z,\"[{\"\"sourceLineId\"\":\"\"line-001\"\",\"\"acceptedQuantity\"\":\"\"8\"\",\"\"rejectedQuantity\"\":\"\"1\"\"}]\"\n",
   },
   spend_invoice: {
     title: "SpendGuard supplier invoice",
@@ -232,6 +235,7 @@ const templates = {
     }),
     idempotencyField: "sourceRecordId"
   }
+    exampleCsv: "sourceSystem,sourceRecordId,vendorSourceRecordId,purchaseOrderSourceRecordId,invoiceNumber,invoiceDate,currency,subtotal,taxTotal,additionalCharges,totalAmount,linesJson\nyour_erp,invoice-001,vendor-001,po-001,INV-EXAMPLE-001,2026-12-03,INR,945.00,0.00,0.00,945.00,\"[{\"\"sourceLineId\"\":\"\"line-001\"\",\"\"description\"\":\"\"Maintenance service\"\",\"\"quantity\"\":\"\"9\"\",\"\"unitPrice\"\":\"\"105.00\"\",\"\"taxAmount\"\":\"\"0.00\"\"}]\"\n",
 };
 
 export const IMPORT_TEMPLATES = Object.freeze(templates);

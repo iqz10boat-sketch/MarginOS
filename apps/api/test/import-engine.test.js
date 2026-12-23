@@ -87,3 +87,13 @@ test("SpendGuard import sources inherit spend permissions",()=>{
   assert.equal(hasPermission("tenant_owner","spend.write"),true);
   assert.equal(hasPermission("viewer","spend.write"),false);
 });
+
+test("SpendGuard downloadable example CSV files are valid and ready to stage",()=>{
+  for(const sourceType of ["spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]){
+    const template=IMPORT_TEMPLATES[sourceType];
+    assert.ok(template.exampleCsv,sourceType+" must provide an example CSV");
+    const parsed=validateImportCsv(sourceType,template.exampleCsv);
+    assert.equal(parsed.status,"ready",JSON.stringify(parsed.rows));
+    assert.equal(parsed.validRowCount,1);
+  }
+});
