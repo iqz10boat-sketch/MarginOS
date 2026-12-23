@@ -10,8 +10,8 @@
 ## SpendGuard
 
 - vendors belongs to a tenant; vendor tax IDs are unique within a tenant where supplied.
-- vendor_contracts and contract_rates persist effective-dated contract/rate records. API management and PO contract validation are not delivered yet.
-- purchase_orders belongs to a vendor. purchase_order_lines uses exact quantity/rate values.
+- vendor_contracts and contract_rates persist immutable contract terms and effective-dated rate cards. A status trigger permits draft→active→expired/terminated only; active contracts require at least one rate. Rate insertion serializes per contract/rate code and prevents effective-date overlap; rate rows are append-only.
+- purchase_orders belongs to a vendor and can reference a same-vendor contract. purchase_order_lines use exact quantity/rate values and optionally snapshot contract rate ID, rate code, unit and unit rate; a database trigger validates the snapshot against the selected contract rate and PO date.
 - goods_receipts can have multiple rows per PO; receipt lines preserve accepted and rejected quantities and reference the same PO line/PO pair.
 - invoices references a PO and the same vendor; a unique tenant/vendor/normalised-number index prevents duplicate invoice submissions.
 - invoice_lines references PO lines through a tenant/PO-aware composite foreign key.
@@ -26,6 +26,12 @@
 ## Money and precision
 
 Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The API passes decimal strings and uses decimal.js for calculations. The initial rounding policy is ROUND_HALF_UP at the presentation/storage boundary; formulas and denominator policies must be expanded per metric as additional modules are delivered.
+
+## Contract and PO rate provenance
+
+- Migration 010 links purchase orders to an optional same-vendor vendor contract and lines to optional contract rate rows.
+- Contract-backed lines preserve the agreed unit rate, rate code and unit at PO creation so invoice reconciliation remains reproducible against the PO-time commercial terms.
+- Contract rates are append-only; replacements use a new non-overlapping effective-dated row while the contract remains in draft. Contract terms themselves cannot be edited after creation.
 
 ## Cost Intelligence
 
