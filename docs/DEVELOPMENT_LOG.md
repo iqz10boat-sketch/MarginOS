@@ -96,4 +96,13 @@
 - Added SpendGuard counts, open invoice exception details and detected exposure grouped by currency; OpsRadar event/finding summaries; saved Cost Intelligence and GrowthPayback snapshots; immutable Scenario Lab history; and permission-filtered import status.
 - Added a React executive dashboard with separate domain panels, latest evidence records, links to source modules, loading/error/empty states and explicit interpretation boundaries.
 - Added unit coverage for role-to-section mapping and PostgreSQL integration coverage for tenant isolation, import source visibility and current-membership role changes.
-- CI verification is pending on `feature/executive-overview`. The overview does not combine currencies, create new financial calculations, forecast outcomes or claim causal impact.
+- Pull request CI run 51321848124 passed 47 tests, 0 failed, 0 skipped; merged main run 51322122352 also passed 47 tests. The overview does not combine currencies, create new financial calculations, forecast outcomes or claim causal impact.
+
+
+## 2026-12-23 — M11 security and quality regression increment
+
+- Added PostgreSQL-backed assertions that the API runtime role is neither superuser nor BYPASSRLS, does not own tenant tables, and all 30 tenant-owned relations enable and FORCE row-level security.
+- Added cross-tenant read and write denial checks and a physical pooled-connection reuse test proving transaction-local tenant/user context is cleared after commit.
+- Added API tests for missing/malformed tokens, live membership role/status changes taking effect without trusting stale JWT permissions, and refresh CSRF/Origin rejection.
+- Added a concurrent refresh-token replay test to verify reuse revokes the token family, including the token created by the winning rotation.
+- GitHub Actions run 51329582575 passed on feature head `d2b5a84d6fe17081539928b7905059e296489005`: 49 tests, 0 failures/skips; migrations 001–007, static checks and the production build passed. This is regression coverage, not a penetration test or production security certification.

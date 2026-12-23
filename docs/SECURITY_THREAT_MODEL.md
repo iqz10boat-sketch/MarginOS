@@ -38,11 +38,15 @@ MarginOS may contain commercially sensitive vendor, contract, invoice, operation
 
 - Verify database roles and grants on every deployment. Do not run the API with a superuser, table owner or BYPASSRLS role. Keep migration credentials out of the API runtime in production.
 - Add password reset, invitation/role-management, MFA or enterprise SSO flows only with secure token and notification designs.
-- Add integration tests for cross-tenant read/write/delete/export attempts and pooled-connection context leakage.
-- Add refresh-token concurrency/reuse tests, CSRF tests, permission matrix tests and session revocation tests.
+- M11 PostgreSQL-backed regression checks for runtime-role superuser/BYPASSRLS flags, forced RLS on all 30 tenant-owned tables, cross-tenant read/write attempts, pooled-connection context reset, live membership role/status revalidation, CSRF/Origin rejection and concurrent refresh-token reuse passed Actions run 51329582575 (49 tests, 0 failures/skips).
+- The remaining audit gap is a complete resource-by-resource matrix for read/write/update/delete/export, broader role combinations, and revocation/race cases for every mutating workflow.
 - Add security headers/CSP review against the built frontend, dependency/secret scanning and a production proxy/TLS deployment guide.
 - Add file scanning, content-type allowlists, size limits, signed URLs and tenant-scoped object keys before imports or attachments ship.
 - Add login throttling across instances using a shared store before public deployment; current limiter uses process memory.
+
+## M11 engineering verification boundary
+
+The new regression suite is intended to detect specific tenant-boundary and session regressions; passing it will not constitute an independent penetration test or security certification. It does not yet cover every endpoint/resource/role combination, browser E2E, rate limiting across multiple API instances, CSP deployment policy, dependency/secret scanning, fuzzing or load tests.
 
 ## Important caveats
 
