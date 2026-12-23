@@ -8,6 +8,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   MIGRATION_DATABASE_URL: z.string().url().optional(),
   JWT_ACCESS_SECRET: z.string().min(32),
+  CUSTOMER_KEY_HASH_SECRET: z.string().min(32).optional(),
   ACCESS_TOKEN_TTL: z.string().default("10m"),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   COOKIE_SECURE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
