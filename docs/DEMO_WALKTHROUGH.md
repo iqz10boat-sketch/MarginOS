@@ -1,27 +1,11 @@
-# Local Demonstration Walkthrough
+# Local SpendGuard Demo Walkthrough
 
-## Current demo status
+This synthetic seeder creates only SpendGuard records. It does not seed the planned modules and does not contain Rentomojo data. Run it against a local environment or dedicated demo workspace only.
 
-A fully connected synthetic demonstration dataset is not included yet. Do not show fabricated vendor or financial values as customer outcomes.
+1. Start Docker Compose and confirm the API health endpoint is ready.
+2. Create a local workspace owner in the web app while self-registration is enabled.
+3. Set `MARGINOS_DEMO_EMAIL` and `MARGINOS_DEMO_PASSWORD` (at least 12 characters).
+4. Run `npm run demo:seed`.
+5. Open SpendGuard to inspect the synthetic vendor, PO, partial GRN, invoice and reconciliation.
 
-## Available workflow in the current branch
-
-1. Start the local stack using the README instructions.
-2. Register a workspace owner while self-service signup is enabled.
-3. Open SpendGuard and create a vendor.
-4. Use the API contracts to create a PO, one or more GRNs and an invoice referencing the same PO line.
-5. Reconcile the invoice with a fresh Idempotency-Key value.
-6. Inspect the run result, exception codes, expected/actual values and linked record identifiers.
-7. Resolve an exception with a human-authored note.
-8. Inspect the audit record in the database.
-
-## Next demo increment
-
-Add a deterministic synthetic data generator whose fixture IDs and expected discrepancies are stable in tests. It should include clean matches, partial receipts, over-billing, rate variances, duplicate invoices, delayed operations and different acquisition cohorts. Every seeded screen should carry a prominent SYNTHETIC DATA label.
-
-## Presenter cautions
-
-- An exception is not proof of fraud.
-- Detected exposure is not a confirmed recovery.
-- A synthetic example is not a customer result.
-- Reconciliation does not approve, reject or pay an invoice.
+The seeded invoice deliberately differs from the PO rate and accepted receipt quantity so reconciliation creates review exceptions. Every run creates unique records. Do not describe generated values as actual company outcomes.

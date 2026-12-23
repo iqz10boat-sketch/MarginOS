@@ -16,3 +16,10 @@ test("viewer has read-only permissions", () => {
   assert.equal(hasPermission("viewer", "spend.read"), true);
   assert.equal(hasPermission("viewer", "spend.review"), false);
 });
+
+test("cost write permission is limited to finance admins, operations managers and owners",()=>{
+  assert.equal(hasPermission("finance_admin","cost.write"),true);
+  assert.equal(hasPermission("operations_manager","cost.write"),true);
+  assert.equal(hasPermission("finance_reviewer","cost.write"),false);
+  assert.equal(hasPermission("analyst","cost.write"),false);
+});

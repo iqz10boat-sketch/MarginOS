@@ -1,38 +1,39 @@
 # Test and Verification Report
 
-## Continuous integration scope
+## Foundation and SpendGuard
 
-The GitHub Actions workflow is configured to provision PostgreSQL 16, create separate migration and application roles, apply the schema migration through the migrator role, run Node's unit and API integration tests, and build the React application.
+GitHub Actions run 51044450117 passed on the original baseline. It ran 12 tests with no failures or skips, applied migration 001_initial, then completed static checks and the frontend build.
 
-## Tests included
+## OpsRadar
 
-### Unit tests
-- Decimal half-up rounding.
-- Exact decimal line totals and large decimal values.
-- Decimal rejection of NaN and Infinity.
-- Rate-variance exposure calculation.
-- Tenant-owner, finance-reviewer and viewer permission checks.
+GitHub Actions run 51048494164 passed on commit 5d035ab9a7043130054a35da9d813b47b33afdf3.
 
-### PostgreSQL-backed API integration tests
-- Tenant/workspace registration through Argon2id identity creation.
-- Vendor, PO, GRN and invoice writes against PostgreSQL.
-- Tax header/line consistency validation.
-- Reconciliation against accepted GRN quantity and PO unit rate.
-- Multiple invoice lines referencing the same PO line are aggregated before quantity matching.
-- Concurrent same-key reconciliation replay returns one result.
-- Duplicate invoice submission conflicts.
-- Tenant B cannot list tenant A vendors or read tenant A reconciliation evidence.
-- CSRF mismatch is rejected.
-- Refresh rotates credentials; reuse of a revoked refresh token revokes the session family.
+- 17 tests passed; 0 failed; 0 skipped.
+- Applied migration 002_opsradar.
+- PostgreSQL integration exercised event ingestion, duplicate replay, conflicting source payload, correlation, tenant isolation, evidence, human resolution and append-only enforcement.
+- Static checks and the React production build passed.
+
+## Cost Intelligence
+
+Source tests added at commit f130fb659d465c7e2dffaa10b1ba50a793118e79.
+
+- Unit tests cover exact currency inclusion, completed-only denominator, budget variance, foreign-currency exclusion and zero-denominator handling.
+- PostgreSQL integration covers activity creation, direct/shared cost ingestion, idempotent replay, budget creation and persisted metric lineage.
+- Actions run 51049290410 passed 21 tests on the initial implementation. Hardening commit aa252b748cd227f17a59c372ac6839486d56a5a5 passed Actions run 51049844097: 22 passed, 0 failed, 0 skipped. The current run applied migration 003_cost_intelligence, checked cross-tenant metric isolation and immutable-snapshot enforcement, then passed static checks and the frontend production build.
+
+## GrowthPayback
+
+GrowthPayback code head `b6a6a32eec9a7074b9e1d7631889e8f9962dfe38` passed GitHub Actions run [51270554977](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51270554977).
+
+- 29 tests passed; 0 failed; 0 skipped.
+- Applied migrations `004_growth_payback` and `005_growth_payback_immutability`.
+- Integration coverage exercised source replay/conflict semantics for spend, acquisition and monthly economics; tenant-namespaced HMAC customer-key storage; email-shaped customer-key rejection; attribution constraints; list/detail endpoints; cross-tenant reads and campaign links; exact metric calculations; invalid month rejection; immutable metric snapshots; and database-enforced append-only source records.
+- Unit tests cover CAC/contribution/retention/coverage denominator differences, negative contribution payback handling, missing economics versus churn, fractional attribution, zero-acquisition cohorts and CAC remaining unavailable when no spend exists in the selected currency.
+- Static checks and the React/Vite production build passed.
+- This is a first vertical slice, not production certification. It does not infer touchpoints, deduplicate separate acquisition source events by customer key, perform FX conversion, or connect to external marketing/CRM providers.
 
 ## Remaining validation
 
-- The integration suite does not yet cover every failure mode in the product brief.
-- Add tenant-isolation read/write/delete/export tests for every table and pooled-connection context-reuse tests.
-- Add reviewer concurrency and immutable audit mutation tests.
-- Add full UI browser tests, CSV import tests, worker retry/dead-letter tests, load tests, dependency audit and secret scanning.
-- No performance, production readiness or security certification claims are made.
-
-## Verification discipline
-
-CI results should be checked against the exact commit SHA in the branch. A source test is not the same as an executed test; this report must be updated only from actual workflow results.
+- Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
+- Reviewer concurrency, worker retry/dead-letter, CSV parser, browser E2E, load, dependency and secret-scanning tests.
+- No performance, production-readiness or security-certification claims are made.
