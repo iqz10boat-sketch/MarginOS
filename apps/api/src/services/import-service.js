@@ -18,9 +18,12 @@ export async function createImportBatch(client,{tenantId,actorId,requestId,body}
   const inserted=await client.query(
     `INSERT INTO import_batches
       (tenant_id,dataset,file_name,content_sha256,status,row_count,valid_row_count,invalid_row_count,created_by)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,created_at`,
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+     ON CONFLICT (tenant_id,dataset,content_sha256) DO NOTHING
+     RETURNING id,created_at`,
     [tenantId,body.dataset,fileName,checksum,status,parsed.rowCount,parsed.validRowCount,parsed.invalidRowCount,actorId]
   );
+  if(!inserted.rowCount)throw conflict("This exact file has already been staged in this workspace");
   const batchId=inserted.rows[0].id;
   for(const row of parsed.rows) {
     await client.query(
