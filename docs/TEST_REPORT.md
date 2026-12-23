@@ -23,12 +23,12 @@ Source tests added at commit f130fb659d465c7e2dffaa10b1ba50a793118e79.
 
 ## GrowthPayback
 
-Final branch head `ac686de5df269945b47ab4f1250ab0470745f10f` passed GitHub Actions run [51270109728](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51270109728).
+GrowthPayback code head `b6a6a32eec9a7074b9e1d7631889e8f9962dfe38` passed GitHub Actions run [51270554977](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51270554977).
 
-- 28 tests passed; 0 failed; 0 skipped.
+- 29 tests passed; 0 failed; 0 skipped.
 - Applied migrations `004_growth_payback` and `005_growth_payback_immutability`.
 - Integration coverage exercised source replay/conflict semantics for spend, acquisition and monthly economics; tenant-namespaced HMAC customer-key storage; email-shaped customer-key rejection; attribution constraints; list/detail endpoints; cross-tenant reads and campaign links; exact metric calculations; invalid month rejection; immutable metric snapshots; and database-enforced append-only source records.
-- Unit tests cover CAC/contribution/retention/coverage denominator differences, negative contribution payback handling, missing economics versus churn, fractional attribution and zero-acquisition cohorts.
+- Unit tests cover CAC/contribution/retention/coverage denominator differences, negative contribution payback handling, missing economics versus churn, fractional attribution, zero-acquisition cohorts and CAC remaining unavailable when no spend exists in the selected currency.
 - Static checks and the React/Vite production build passed.
 - This is a first vertical slice, not production certification. It does not infer touchpoints, deduplicate separate acquisition source events by customer key, perform FX conversion, or connect to external marketing/CRM providers.
 
