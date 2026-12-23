@@ -85,6 +85,7 @@ export default function DataImports(){
     {writable.length?<form className="import-upload-form" onSubmit={stage}>
      <label>Source type<select value={sourceType} onChange={e=>setSourceType(e.target.value)}>{writable.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
      {template&&<div className="import-template-description">{template.description}</div>}
+     {sourceType.startsWith("spend_")&&<div className="import-sequence-note"><strong>Import dependency order</strong><span>Vendor → Purchase Order → Goods Receipt → Supplier Invoice. Commit each earlier batch before staging the next file. Invoice reconciliation is a separate action after all source records are committed.</span></div>}
      <label className="import-file-picker">CSV file<input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
      {file&&<div className="import-selected-file"><strong>{file.name}</strong><span>{(file.size/1024).toFixed(1)} KB</span></div>}
      <div className="import-column-contract"><strong>Required columns</strong><p>{template?.requiredColumns.join(", ")}</p><strong>Optional columns</strong><p>{template?.optionalColumns.length?template.optionalColumns.join(", "):"None"}</p>{template?.exampleCsv&&<button className="button button-secondary button-small" type="button" onClick={()=>downloadTemplate(template)}>Download example CSV</button>}</div>
