@@ -9,7 +9,7 @@
 | M4 | SpendGuard workflows | Partial receipt, multi-invoice allocation, duplicate detection, review history, imports | Partial; further cases/tests required |
 | M5 | Cost Intelligence | Cost ingestion, allocation policy, reproducible unit economics | First API/UI slice CI-verified; broader allocation and FX features remain out of scope |
 | M6 | OpsRadar | Event ingestion, deduplication, correlation, SLA exceptions | First slice CI-verified |
-| M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270109728 (28 tests); production connectors and touchpoint inference remain out of scope |
+| M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
 | M8 | Scenario Lab | Versioned assumptions and deterministic scenario comparison | Not started |
 | M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | Not started |
 | M10 | Imports and complete web workflows | Staging, mapping, validation, atomic commit and drill-downs | Not started |
