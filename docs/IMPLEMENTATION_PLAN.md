@@ -10,10 +10,10 @@
 | M5 | Cost Intelligence | Cost ingestion, allocation policy, reproducible unit economics | First API/UI slice CI-verified; broader allocation and FX features remain out of scope |
 | M6 | OpsRadar | Event ingestion, deduplication, correlation, SLA exceptions | First slice CI-verified |
 | M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
-| M8 | Scenario Lab | Versioned assumptions and deterministic scenario comparison | Not started |
+| M8 | Scenario Lab | Versioned assumptions and deterministic scenario comparison | First GrowthPayback + Cost Intelligence API/UI slice CI-verified; extended planning remains |
 | M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | Not started |
 | M10 | Imports and complete web workflows | Staging, mapping, validation, atomic commit and drill-downs | Not started |
-| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Not started |
+| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Partial: tenant-scoped Audit Log UI/API; broader independent review and E2E remain |
 | M12 | Demonstration/pilot preparation | Synthetic connected dataset, walkthrough and pilot evidence | Not started |
 
 ## Engineering order
