@@ -48,7 +48,7 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 
 ### GrowthPayback semantics
 
-- CAC = campaign spend in the selected acquisition date window divided by campaign-attributed customer equivalents. Multi-campaign attributions contribute fractional equivalents to each selected campaign.
+- CAC = campaign spend in the selected acquisition date window divided by campaign-attributed customer equivalents. Multi-campaign attributions contribute fractional equivalents to each selected campaign. If no spend is recorded in the selected currency, CAC is unavailable rather than treated as zero.
 - Monthly contribution = subscription revenue less configured variable costs, multiplied by the campaign attribution weight.
 - Monthly contribution per active customer uses active matching-currency equivalents as its denominator.
 - Recorded retention = active divided by active plus cancelled known matching-currency equivalents. Missing and foreign-currency records are disclosed separately, not silently counted as churn.
