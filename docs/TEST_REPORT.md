@@ -46,3 +46,11 @@ The connected Scenario Lab implementation is on `feature/scenario-lab-complete`.
 - Unit tests cover Decimal-based growth/cost sensitivity, unavailable denominators, baseline payback and retention bounds.
 - PostgreSQL integration coverage exercises the end-to-end GrowthPayback/Cost Intelligence baseline path, saved scenario list/detail, cross-tenant isolation and database-enforced immutable snapshots.
 - Final feature head `4a9f561cbdcafc595a85f633db9b3cec3c148ff0` passed GitHub Actions run [51314209764](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51314209764). The full suite reported 34 passed, 0 failed and 0 skipped. CI applied migrations 001–006, including `006_scenario_lab`, then passed API static checks and the React production build. The Vite build emits a 662.66 kB minified main JS chunk warning; code splitting remains a performance follow-up.
+
+## Evidence Copilot
+
+The first Evidence Copilot slice adds fixed-query intent routing and a PostgreSQL-backed workflow.
+
+- Unit coverage verifies supported intent routing, refusal of ambiguous/arbitrary SQL prompts and permission-filtered capabilities.
+- PostgreSQL integration covers an OpsRadar exception queried through Copilot, zero-row isolation for a second tenant, source evidence links, and audit logging of intent/result counts without storing the raw question.
+- CI verification is pending on `feature/evidence-copilot`. This release has no model provider or LLM-generated arithmetic.
