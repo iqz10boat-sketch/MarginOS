@@ -19,6 +19,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
 - Cost Intelligence activity/cost/budget workflows and saved decimal-safe cost-per-completed-activity snapshots with source lineage.
+- GrowthPayback channel/campaign, spend, pseudonymous acquisition, weighted attribution and monthly customer economics workflows, with CAC, contribution, recorded retention, coverage and payback snapshots.
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
@@ -75,7 +76,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback, Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback has an initial API/UI vertical slice; dedicated post-UI CI verification and deeper validation remain pending. Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
