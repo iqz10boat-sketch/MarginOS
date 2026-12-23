@@ -46,6 +46,18 @@ async function getOriginalLines(client,tenantId,invoiceId,lineIds,statuses,exclu
   return new Map(result.rows.map(row=>[row.invoice_line_id,row]));
 }
 
+router.get("/invoices",requirePermission("spend.read"),asyncRoute(async(req,res)=>{
+ const {limit,offset,page}=pagination(req.query);
+ const result=await withTenant(req.auth.tenantId,async client=>{
+  const count=await client.query("SELECT count(*)::int AS total FROM invoices WHERE status<>'void'");
+  const rows=await client.query(
+   "SELECT i.id,i.invoice_number,i.invoice_date,i.currency,i.status,i.total_amount::text,COALESCE((SELECT json_agg(json_build_object('id',il.id,'purchaseOrderLineId',il.purchase_order_line_id,'description',il.description,'quantity',il.quantity::text,'unitPrice',il.unit_price::text,'taxAmount',il.tax_amount::text,'reservedCreditQuantity',COALESCE((SELECT SUM(cnl.quantity) FROM credit_note_lines cnl JOIN credit_notes cn ON cn.tenant_id=cnl.tenant_id AND cn.id=cnl.credit_note_id WHERE cnl.tenant_id=il.tenant_id AND cnl.invoice_line_id=il.id AND cn.status IN ('draft','posted')),0)::text) ORDER BY il.id) FROM invoice_lines il WHERE il.tenant_id=i.tenant_id AND il.invoice_id=i.id),'[]'::json) AS lines FROM invoices i WHERE i.tenant_id=$1 AND i.status<>'void' ORDER BY i.invoice_date DESC,i.created_at DESC LIMIT $2 OFFSET $3",
+   [req.auth.tenantId,limit,offset]);
+  return {items:rows.rows,total:count.rows[0].total};
+ },req.auth.userId);
+ ok(res,{...result,page,limit,pages:Math.ceil(result.total/limit)});
+}));
+
 router.get("/",requirePermission("spend.read"),asyncRoute(async(req,res)=>{
  const {limit,offset,page}=pagination(req.query);
  const result=await withTenant(req.auth.tenantId,async client=>{
