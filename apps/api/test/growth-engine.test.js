@@ -40,3 +40,34 @@ test("missing monthly economics are not silently counted as churn",()=>{
  });
  assert.equal(result.recordedRetentionRate,"100.0000");assert.equal(result.monthlyEconomicsCoverageRate,"50.0000");assert.equal(result.missingEconomicsEquivalents,"1.00000000");
 });
+
+test("fractional campaign attribution produces fractional CAC denominator",()=>{
+ const result=calculateGrowthMetrics({
+  spendRecords:[{id:"s",currency:"INR",amount:"200.00"}],
+  acquisitionRows:[{acquisition_id:"a",attribution_weight:"0.50000000"}],
+  economicsRows:[{acquisition_id:"a",economics_id:"e",currency:"INR",status:"active",
+   subscription_revenue:"100.00",variable_costs:"40.00",attribution_weight:"0.50000000"}],
+  campaignId:"c",acquisitionPeriodStart:"2026-12-01",acquisitionPeriodEnd:"2026-12-31",
+  contributionMonth:"2027-01-01",currency:"INR",attributionMethod:"linear"
+ });
+ assert.equal(result.acquiredCustomerEquivalents,"0.50000000");
+ assert.equal(result.customerAcquisitionCost,"400.0000");
+ assert.equal(result.activeCustomerEquivalents,"0.50000000");
+ assert.equal(result.monthlyContributionPerActiveCustomer,"60.0000");
+ assert.equal(result.cacPaybackMonths,"6.6667");
+ assert.equal(result.recordedRetentionRate,"100.0000");
+ assert.equal(result.monthlyEconomicsCoverageRate,"100.0000");
+});
+test("empty cohorts return explicit null ratios rather than divide by zero",()=>{
+ const result=calculateGrowthMetrics({
+  spendRecords:[],acquisitionRows:[],economicsRows:[],
+  campaignId:"c",acquisitionPeriodStart:"2026-12-01",acquisitionPeriodEnd:"2026-12-31",
+  contributionMonth:"2027-01-01",currency:"INR",attributionMethod:"not_available"
+ });
+ assert.equal(result.status,"no_attributed_acquisitions");
+ assert.equal(result.attributedSpend,null);
+ assert.equal(result.customerAcquisitionCost,null);
+ assert.equal(result.cacPaybackMonths,null);
+ assert.equal(result.recordedRetentionRate,null);
+ assert.equal(result.monthlyEconomicsCoverageRate,null);
+});
