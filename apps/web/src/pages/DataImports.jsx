@@ -101,7 +101,7 @@ export default function DataImports() {
           <label>Dataset<select value={dataset} onChange={event => { setDataset(event.target.value); setActive(null); }}>{datasets.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <div className="import-dataset-description"><strong>{selectedDataset.label}</strong><p>{selectedDataset.description}</p><small>Supported CSV columns</small><code>{selectedDataset.headers}</code></div>
           <label className="import-file-picker">CSV file<input type="file" accept=".csv,text/csv" onChange={chooseFile}/><small>{file ? file.name + " · " + Math.ceil(file.size / 1024) + " KB" : "Select a CSV file from your computer."}</small></label>
-          <div className="import-form-actions"><span className="muted">Files are parsed into validated rows; the raw CSV file is not retained.</span><button className="button button-primary" disabled={!canWrite || !file || !csv || staging}>{staging ? "Staging…" : "Stage and validate"}</button></div>
+          <div className="import-form-actions"><span className="muted">The original file is not stored as a blob; staged row values are retained for preview and audit.</span><button className="button button-primary" disabled={!canWrite || !file || !csv || staging}>{staging ? "Staging…" : "Stage and validate"}</button></div>
         </div>
       </form>}
       {active && <div className="data-panel import-preview">
@@ -130,7 +130,7 @@ export default function DataImports() {
         </tbody></table>{!batches.items.length && !loading && <div className="table-state">No import batches have been staged.</div>}{loading && <div className="table-state">Loading import history…</div>}</div>
         <div className="panel-foot"><span>No external provider connector configured · CSV only</span><span>{batches.total} batch(es)</span></div>
       </div>
-      <div className="notice"><span className="notice-mark">i</span><div><strong>Import safety boundary</strong><p>Validation happens before commit. A rejected batch cannot be committed. Commit uses a single tenant transaction; if any row fails, all changes roll back. Re-imported source IDs follow each module’s idempotency rules. Do not include direct customer identifiers or secrets in CSV files.</p></div></div>
+      <div className="notice"><span className="notice-mark">i</span><div><strong>Import safety boundary</strong><p>Validation happens before commit. A rejected batch cannot be committed. Commit uses a single tenant transaction; if any row fails, all changes roll back. Re-imported source IDs follow each module’s idempotency rules. Staged row values remain in the database after upload. Do not include direct customer identifiers, credentials or secrets in CSV files.</p></div></div>
     </>}
   </section>;
 }
