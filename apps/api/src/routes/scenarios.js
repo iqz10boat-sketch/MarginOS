@@ -22,6 +22,46 @@ const createSchema = z.object({
   costPerActivityChangePct: pct(-100, 1000).default(0)
 }).strict();
 
+router.get("/baselines", requirePermission("scenario.read"), asyncRoute(async (req, res) => {
+  const { limit, offset, page } = pagination(req.query);
+  const result = await withTenant(req.auth.tenantId, async client => {
+    const growthCount = await client.query("SELECT count(*)::int AS total FROM growth_metric_runs");
+    const growthRows = await client.query(
+      `SELECT r.id,r.campaign_id AS "campaignId",c.name AS "campaignName",
+              r.acquisition_period_start AS "acquisitionPeriodStart",
+              r.acquisition_period_end AS "acquisitionPeriodEnd",
+              r.contribution_month AS "contributionMonth",r.currency,
+              r.attributed_spend::text AS "attributedSpend",
+              r.acquired_customer_equivalents::text AS "acquiredCustomerEquivalents",
+              r.customer_acquisition_cost::text AS "customerAcquisitionCost",
+              r.monthly_contribution_per_active_customer::text AS "monthlyContributionPerActiveCustomer",
+              r.weighted_active_contribution::text AS "weightedActiveContribution",
+              r.recorded_retention_rate::text AS "recordedRetentionRate",
+              r.monthly_economics_coverage_rate::text AS "economicsCoverageRate",
+              r.formula_version AS "formulaVersion",r.created_at AS "createdAt"
+       FROM growth_metric_runs r
+       JOIN marketing_campaigns c ON c.tenant_id=r.tenant_id AND c.id=r.campaign_id
+       ORDER BY r.created_at DESC LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+    const costCount = await client.query("SELECT count(*)::int AS total FROM cost_metric_runs");
+    const costRows = await client.query(
+      `SELECT id,city,activity_type AS "activityType",period_start AS "periodStart",
+              period_end AS "periodEnd",currency,total_attributable_cost::text AS "totalAttributableCost",
+              completed_activity_count AS "completedActivityCount",
+              cost_per_completed_activity::text AS "costPerCompletedActivity",
+              formula_version AS "formulaVersion",created_at AS "createdAt"
+       FROM cost_metric_runs ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+    return {
+      growth: { items: growthRows.rows, total: growthCount.rows[0].total },
+      cost: { items: costRows.rows, total: costCount.rows[0].total }
+    };
+  }, req.auth.userId);
+  ok(res, { ...result, page, limit });
+}));
+
 router.post("/runs", requirePermission("scenario.write"), asyncRoute(async (req, res) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) throw badRequest("Scenario validation failed", parsed.error.flatten());
@@ -36,11 +76,12 @@ router.get("/runs", requirePermission("scenario.read"), asyncRoute(async (req, r
   const result = await withTenant(req.auth.tenantId, async client => {
     const count = await client.query("SELECT count(*)::int AS total FROM scenario_runs");
     const rows = await client.query(
-      `SELECT r.id,r.name,r.growth_metric_run_id,r.cost_metric_run_id,r.formula_version,
-              r.results->'growth'->'projected'->>'customerAcquisitionCost' AS projected_cac,
-              r.results->'growth'->'projected'->>'monthlyContribution' AS projected_monthly_contribution,
-              r.results->'cost'->>'projectedTotalAttributableCost' AS projected_total_cost,
-              r.created_at
+      `SELECT r.id,r.name,r.growth_metric_run_id AS "growthMetricRunId",
+              r.cost_metric_run_id AS "costMetricRunId",r.formula_version AS "formulaVersion",
+              r.results->'growth'->'projected'->>'customerAcquisitionCost' AS "projectedCac",
+              r.results->'growth'->'projected'->>'monthlyContribution' AS "projectedMonthlyContribution",
+              r.results->'cost'->>'projectedTotalAttributableCost' AS "projectedTotalCost",
+              r.created_at AS "createdAt"
        FROM scenario_runs r ORDER BY r.created_at DESC LIMIT $1 OFFSET $2`,
       [limit, offset]
     );
@@ -53,7 +94,14 @@ router.get("/runs/:runId", requirePermission("scenario.read"), asyncRoute(async 
   const parsed = z.string().uuid().safeParse(req.params.runId);
   if (!parsed.success) throw badRequest("Invalid scenario run ID");
   const result = await withTenant(req.auth.tenantId, async client => {
-    const found = await client.query("SELECT * FROM scenario_runs WHERE tenant_id=$1 AND id=$2", [req.auth.tenantId, parsed.data]);
+    const found = await client.query(
+      `SELECT id,name,growth_metric_run_id AS "growthMetricRunId",
+              cost_metric_run_id AS "costMetricRunId",formula_version AS "formulaVersion",
+              assumptions,results,source_lineage AS "sourceLineage",
+              created_by AS "createdBy",created_at AS "createdAt"
+       FROM scenario_runs WHERE tenant_id=$1 AND id=$2`,
+      [req.auth.tenantId, parsed.data]
+    );
     return found.rows[0] ?? null;
   }, req.auth.userId);
   if (!result) throw notFound("Scenario run not found");

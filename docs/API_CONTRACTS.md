@@ -59,9 +59,28 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Each acquisition row represents one acquisition/cohort event. This slice does not deduplicate different source record IDs by customer-key hash; the upstream source must prevent duplicate new-customer events before ingestion if CAC should represent distinct newly acquired customers.
 - Spend, acquisition, attribution and monthly-economics source rows reject direct database updates/deletes. There is no in-product correction/supersession workflow in this slice; authorised corrections require a controlled operator migration/rebuild process. Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
+## Scenario Lab
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /scenarios/baselines | scenario.read | List tenant-scoped GrowthPayback and Cost Intelligence metric snapshots for simulation |
+| POST | /scenarios/runs | scenario.write | Apply bounded assumptions and persist an immutable scenario run |
+| GET | /scenarios/runs | scenario.read | List saved scenario simulations |
+| GET | /scenarios/runs/:runId | scenario.read | Retrieve a simulation, assumptions, formula version and source lineage |
+
+### Scenario Lab semantics
+
+- A GrowthPayback metric run is required; a Cost Intelligence metric run is optional.
+- Runs are deterministic simulations against immutable baseline snapshots. They do not mutate source records or earlier runs.
+- Percentage assumptions are bounded by request validation. Recorded retention changes in percentage points and is clamped to 0–100%.
+- CAC, contribution, retention, coverage, cost per completed activity and projected attributable cost use decimal arithmetic.
+- Each saved run retains baseline IDs, formula versions, source-lineage objects, assumptions and results. Database triggers reject updates and deletes.
+- Growth and cost projections retain their own baseline currencies. No FX conversion is performed.
+- Scenario Lab does not infer causality, forecast future outcomes, optimise actions or approve financial decisions.
+
 ## Not yet exposed
 
-Contracts/rates CRUD, CSV import staging, Scenario Lab, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
+Contracts/rates CRUD, CSV import staging, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
 
 ## Cost Intelligence
 

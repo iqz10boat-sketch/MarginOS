@@ -37,3 +37,12 @@ GrowthPayback code head `b6a6a32eec9a7074b9e1d7631889e8f9962dfe38` passed GitHub
 - Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
 - Reviewer concurrency, worker retry/dead-letter, CSV parser, browser E2E, load, dependency and secret-scanning tests.
 - No performance, production-readiness or security-certification claims are made.
+
+
+## Scenario Lab
+
+The connected Scenario Lab implementation is on `feature/scenario-lab-complete`.
+
+- Unit tests cover Decimal-based growth/cost sensitivity, unavailable denominators, baseline payback and retention bounds.
+- PostgreSQL integration coverage exercises the end-to-end GrowthPayback/Cost Intelligence baseline path, saved scenario list/detail, cross-tenant isolation and database-enforced immutable snapshots.
+- The branch's GitHub Actions result is pending. This section will be updated with the run ID and exact pass/fail/skip counts after CI completes.
