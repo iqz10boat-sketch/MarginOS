@@ -59,6 +59,31 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Each acquisition row represents one acquisition/cohort event. This slice does not deduplicate different source record IDs by customer-key hash; the upstream source must prevent duplicate new-customer events before ingestion if CAC should represent distinct newly acquired customers.
 - Spend, acquisition, attribution and monthly-economics source rows reject direct database updates/deletes. There is no in-product correction/supersession workflow in this slice; authorised corrections require a controlled operator migration/rebuild process. Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
+## Scenario Lab
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | /scenarios/runs | scenario.write | Calculate and save a deterministic scenario snapshot |
+| GET | /scenarios/runs | scenario.read | List saved scenarios |
+| GET | /scenarios/runs/:runId | scenario.read | Retrieve saved assumptions, outputs and source lineage |
+
+### Scenario Lab semantics
+
+- A scenario must reference a tenant-owned GrowthPayback metric run; it may also reference a tenant-owned Cost Intelligence metric run.
+- Growth assumptions adjust attributed spend, acquisition equivalents, contribution per active customer and recorded retention percentage points.
+- Optional cost assumptions adjust completed activity volume and cost per completed activity.
+- Calculations use decimal.js and fixed formula version `marginos-scenario-v1`. Missing baselines remain unavailable; retention is clamped between zero and one hundred percent.
+- The scenario output stores its assumptions, formula version, baseline run IDs and inherited source lineage. Scenario snapshots are immutable.
+- These are deterministic sensitivity calculations, not forecasts, causal estimates or guaranteed savings. The source metric's attribution, currency and coverage limitations carry forward.
+
+## Audit Log
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /audit/events | audit.read | List and filter tenant-scoped audit events |
+
+Supported exact filters: `action`, `resourceType`, `outcome`, `actorId`, `from` and `to`. Results are paginated and sorted newest first. There are no audit mutation routes.
+
 ## Not yet exposed
 
 Contracts/rates CRUD, CSV import staging, Scenario Lab, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
