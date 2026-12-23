@@ -98,7 +98,7 @@ router.post("/",requirePermission("spend.write"),asyncRoute(async(req,res)=>{
   const invoice=invoiceResult.rows[0];
   if(invoice.status==="void")throw conflict("A void invoice cannot receive a credit note");
   if(invoice.currency!==body.currency)throw badRequest("Credit note currency must match the original invoice");
-  if(body.creditDate<invoice.invoice_date)throw badRequest("Credit note date cannot precede the invoice date");
+  if(body.creditDate<String(invoice.invoice_date).slice(0,10))throw badRequest("Credit note date cannot precede the invoice date");
   const lineIds=body.lines.map(line=>line.invoiceLineId);
   const originals=await getOriginalLines(client,req.auth.tenantId,body.invoiceId,lineIds,["draft","posted"]);
   if(originals.size!==lineIds.length)throw badRequest("Every credit line must reference a line on the selected invoice");
@@ -152,7 +152,7 @@ router.post("/:creditNoteId/post",requirePermission("spend.write"),asyncRoute(as
   if(note.status!=="draft")throw conflict("Only draft credit notes can be posted");
   const invoice=await client.query("SELECT id,status FROM invoices WHERE tenant_id=$1 AND id=$2 FOR UPDATE",[req.auth.tenantId,note.invoice_id]);
   if(!invoice.rowCount||invoice.rows[0].status==="void")throw conflict("Original invoice is unavailable for posting");
-  const lineResult=await client.query("SELECT invoice_line_id,quantity::text FROM credit_note_lines WHERE tenant_id=$1 AND credit_note_id=$2 ORDER BY id",[req.auth.tenantId,id.data]);
+  const lineResult=await client.query("SELECT invoice_line_id,quantity::text,unit_price::text,tax_amount::text FROM credit_note_lines WHERE tenant_id=$1 AND credit_note_id=$2 ORDER BY id",[req.auth.tenantId,id.data]);
   const lineIds=lineResult.rows.map(line=>line.invoice_line_id);
   const originals=await getOriginalLines(client,req.auth.tenantId,note.invoice_id,lineIds,["posted"],id.data);
   for(const line of lineResult.rows){
@@ -160,6 +160,9 @@ router.post("/:creditNoteId/post",requirePermission("spend.write"),asyncRoute(as
    if(!original)throw notFound("Original invoice line not found");
    const remaining=D(original.invoiced_quantity).minus(original.credited_quantity);
    if(D(line.quantity).gt(remaining))throw conflict("Posted credits already consume this invoice line quantity",{invoiceLineId:line.invoice_line_id,remainingQuantity:remaining.toFixed(4)});
+   if(D(line.unit_price).minus(original.invoice_unit_price).abs().gt("0.0001"))throw badRequest("Credit line unit price no longer matches the original invoice line");
+   const expectedTax=D(original.invoice_tax_amount).times(line.quantity).div(original.invoiced_quantity).toDecimalPlaces(2,Decimal.ROUND_HALF_UP);
+   if(expectedTax.minus(line.tax_amount).abs().gt("0.01"))throw badRequest("Credit line tax no longer matches the original invoice allocation");
   }
   const updated=await client.query("UPDATE credit_notes SET status='posted',posted_by=$3,posted_at=now() WHERE tenant_id=$1 AND id=$2 RETURNING id,invoice_id,credit_number,credit_date,currency,subtotal::text,tax_total::text,total_amount::text,status,posted_by,posted_at",[req.auth.tenantId,id.data,req.auth.userId]);
   await writeAudit(client,{tenantId:req.auth.tenantId,actorId:req.auth.userId,action:"credit_note.posted",resourceType:"credit_note",resourceId:id.data,requestId:req.requestId,metadata:{invoiceId:note.invoice_id,totalAmount:note.total_amount}});
