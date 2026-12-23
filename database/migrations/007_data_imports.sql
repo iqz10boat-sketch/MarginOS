@@ -50,14 +50,18 @@ BEGIN
   IF TG_OP='DELETE' THEN
     RAISE EXCEPTION 'import batches and rows cannot be deleted';
   END IF;
-  IF TG_TABLE_NAME='import_batches' AND OLD.status='committed' THEN
-    RAISE EXCEPTION 'committed import batches are immutable';
-  END IF;
-  IF TG_TABLE_NAME='import_batch_rows' AND EXISTS (
-    SELECT 1 FROM import_batches b
-    WHERE b.tenant_id=OLD.tenant_id AND b.id=OLD.batch_id AND b.status='committed'
-  ) THEN
-    RAISE EXCEPTION 'committed import rows are immutable';
+
+  IF TG_TABLE_NAME='import_batches' THEN
+    IF OLD.status='committed' THEN
+      RAISE EXCEPTION 'committed import batches are immutable';
+    END IF;
+  ELSIF TG_TABLE_NAME='import_batch_rows' THEN
+    IF EXISTS (
+      SELECT 1 FROM import_batches b
+      WHERE b.tenant_id=OLD.tenant_id AND b.id=OLD.batch_id AND b.status='committed'
+    ) THEN
+      RAISE EXCEPTION 'committed import rows are immutable';
+    END IF;
   END IF;
   RETURN NEW;
 END;
