@@ -21,13 +21,15 @@ const vendorSchema = z.object({
 });
 const purchaseOrderSchema = z.object({
   vendorId: z.string().uuid(),
+  contractId: z.string().uuid().nullable().optional(),
   poNumber: z.string().trim().min(1).max(80),
   orderDate: z.string().date(),
   currency: z.string().regex(/^[A-Z]{3}$/).default("INR"),
   lines: z.array(z.object({
     description: z.string().trim().min(1).max(240),
     quantity: z.string().regex(/^\d+(\.\d{1,4})?$/),
-    unitPrice: z.string().regex(/^\d+(\.\d{1,4})?$/)
+    unitPrice: z.string().regex(/^\d+(\.\d{1,4})?$/),
+    contractRateId: z.string().uuid().nullable().optional()
   })).min(1).max(500)
 });
 const grnSchema = z.object({
@@ -95,8 +97,14 @@ router.get("/purchase-orders", requirePermission("spend.read"), asyncRoute(async
   const result = await withTenant(req.auth.tenantId, async (client) => {
     const count = await client.query("SELECT count(*)::int AS total FROM purchase_orders");
     const rows = await client.query(
-      `SELECT p.id,p.po_number,p.order_date,p.currency,p.status,p.created_at,v.name AS vendor_name
+      `SELECT p.id,p.vendor_id,p.contract_id,c.contract_number,p.po_number,p.order_date,p.currency,p.status,p.created_at,v.name AS vendor_name,
+              COALESCE((SELECT json_agg(json_build_object(
+                'id',pol.id,'description',pol.description,'orderedQuantity',pol.ordered_quantity::text,
+                'unitPrice',pol.unit_price::text,'contractRateId',pol.contract_rate_id,
+                'contractRateCode',pol.contract_rate_code,'contractRateUnit',pol.contract_rate_unit
+              ) ORDER BY pol.created_at) FROM purchase_order_lines pol WHERE pol.tenant_id=p.tenant_id AND pol.purchase_order_id=p.id),'[]'::json) AS lines
        FROM purchase_orders p JOIN vendors v ON v.tenant_id=p.tenant_id AND v.id=p.vendor_id
+       LEFT JOIN vendor_contracts c ON c.tenant_id=p.tenant_id AND c.id=p.contract_id
        ORDER BY p.created_at DESC LIMIT $1 OFFSET $2`, [limit, offset]
     );
     return { rows: rows.rows, total: count.rows[0].total };
@@ -111,15 +119,50 @@ router.post("/purchase-orders", requirePermission("spend.write"), asyncRoute(asy
   const result = await withTenant(req.auth.tenantId, async (client) => {
     const vendor = await client.query("SELECT id FROM vendors WHERE tenant_id=$1 AND id=$2 AND status='active'", [req.auth.tenantId, body.vendorId]);
     if (!vendor.rowCount) throw notFound("Vendor not found");
+    let contract = null;
+    if (body.contractId) {
+      const found = await client.query(
+        "SELECT id,vendor_id,currency,status,valid_from,valid_to FROM vendor_contracts WHERE tenant_id=$1 AND id=$2",
+        [req.auth.tenantId, body.contractId]
+      );
+      if (!found.rowCount) throw notFound("Vendor contract not found");
+      contract = found.rows[0];
+      if (contract.status !== "active") throw badRequest("Purchase orders require an active vendor contract");
+      if (contract.vendor_id !== body.vendorId) throw badRequest("Selected contract belongs to another vendor");
+      if (contract.currency !== body.currency) throw badRequest("PO currency must match the contract currency");
+      if (body.orderDate < contract.valid_from || (contract.valid_to && body.orderDate > contract.valid_to)) throw badRequest("Contract is not valid on the PO order date");
+    }
+    const lineSnapshots = [];
+    for (const line of body.lines) {
+      if (contract) {
+        if (!line.contractRateId) throw badRequest("Every contract-backed PO line must select an effective contract rate");
+        const rate = await client.query(
+          "SELECT id,rate_code,unit,unit_rate::text,effective_from,effective_to FROM contract_rates WHERE tenant_id=$1 AND contract_id=$2 AND id=$3 AND effective_from<=$4 AND (effective_to IS NULL OR effective_to>=$4)",
+          [req.auth.tenantId, contract.id, line.contractRateId, body.orderDate]
+        );
+        if (!rate.rowCount) throw badRequest("A selected rate does not belong to the contract or is not effective on the PO date");
+        if (!decimal(line.unitPrice).eq(rate.rows[0].unit_rate)) throw badRequest("PO line unit price must exactly match its selected contract rate");
+        lineSnapshots.push({
+          contractRateId: rate.rows[0].id,
+          contractUnitRate: rate.rows[0].unit_rate,
+          contractRateCode: rate.rows[0].rate_code,
+          contractRateUnit: rate.rows[0].unit
+        });
+      } else {
+        if (line.contractRateId) throw badRequest("A contract rate cannot be used without selecting a contract");
+        lineSnapshots.push({contractRateId:null,contractUnitRate:null,contractRateCode:null,contractRateUnit:null});
+      }
+    }
     const po = await client.query(
-      "INSERT INTO purchase_orders (tenant_id,vendor_id,po_number,order_date,currency,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,po_number,order_date,currency,status,created_at",
-      [req.auth.tenantId, body.vendorId, body.poNumber, body.orderDate, body.currency, req.auth.userId]
+      "INSERT INTO purchase_orders (tenant_id,vendor_id,contract_id,po_number,order_date,currency,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id,po_number,order_date,currency,status,created_at,contract_id",
+      [req.auth.tenantId, body.vendorId, contract?.id ?? null, body.poNumber, body.orderDate, body.currency, req.auth.userId]
     );
     const lines = [];
-    for (const line of body.lines) {
+    for (const [index,line] of body.lines.entries()) {
+      const snapshot = lineSnapshots[index];
       const inserted = await client.query(
-        "INSERT INTO purchase_order_lines (tenant_id,purchase_order_id,description,ordered_quantity,unit_price) VALUES ($1,$2,$3,$4,$5) RETURNING id,description,ordered_quantity::text,unit_price::text",
-        [req.auth.tenantId, po.rows[0].id, line.description, quantity(line.quantity), line.unitPrice]
+        "INSERT INTO purchase_order_lines (tenant_id,purchase_order_id,description,ordered_quantity,unit_price,contract_rate_id,contract_unit_rate,contract_rate_code,contract_rate_unit) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,description,ordered_quantity::text,unit_price::text,contract_rate_id,contract_rate_code,contract_rate_unit",
+        [req.auth.tenantId, po.rows[0].id, line.description, quantity(line.quantity), line.unitPrice,snapshot.contractRateId,snapshot.contractUnitRate,snapshot.contractRateCode,snapshot.contractRateUnit]
       );
       lines.push(inserted.rows[0]);
     }
@@ -229,6 +272,7 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
   const lineResult = await client.query(
     `SELECT il.id AS invoice_line_id,il.purchase_order_line_id,il.quantity::text AS invoice_quantity,il.unit_price::text AS invoice_unit_price,
             pol.ordered_quantity::text AS ordered_quantity,pol.unit_price::text AS po_unit_price,
+            pol.contract_rate_id,pol.contract_unit_rate::text AS contract_unit_rate,pol.contract_rate_code,pol.contract_rate_unit,
             COALESCE(receipts.accepted_quantity,0)::text AS accepted_quantity,
             COALESCE(billed.billed_quantity,0)::text AS previously_billed_quantity
      FROM invoice_lines il
@@ -261,9 +305,14 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
     const poRate = decimal(line.po_unit_price);
     if (invoiceRate.minus(poRate).abs().gt("0.01")) {
       exceptions.push({
-        code: "RATE_MISMATCH", severity: "high", expected: line.po_unit_price, actual: line.invoice_unit_price,
+        code: line.contract_rate_id ? "CONTRACT_RATE_MISMATCH" : "RATE_MISMATCH",
+        severity: "high", expected: line.po_unit_price, actual: line.invoice_unit_price,
         difference: money(invoiceRate.minus(poRate).toString()), exposure: calculateRateExposure(qty.toString(), invoiceRate.toString(), poRate.toString()).toFixed(2),
-        evidence: { ...evidenceBase, invoiceLineId: line.invoice_line_id, purchaseOrderLineId: line.purchase_order_line_id }
+        evidence: {
+          ...evidenceBase, invoiceLineId: line.invoice_line_id, purchaseOrderLineId: line.purchase_order_line_id,
+          contractRateId: line.contract_rate_id, contractRateCode: line.contract_rate_code,
+          contractRateUnit: line.contract_rate_unit, contractUnitRate: line.contract_unit_rate
+        }
       });
     }
   }
