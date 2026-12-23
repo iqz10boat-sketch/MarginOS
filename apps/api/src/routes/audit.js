@@ -21,7 +21,7 @@ router.get("/events", requirePermission("audit.read"), asyncRoute(async (req, re
   const parsed = filtersSchema.safeParse(req.query);
   if (!parsed.success) throw badRequest("Audit filters are invalid", parsed.error.flatten());
   const filters = parsed.data;
-  if (filters.from && filters.to && filters.from > filters.to) {
+  if (filters.from && filters.to && Date.parse(filters.from) > Date.parse(filters.to)) {
     throw badRequest("Audit time range start must be before its end");
   }
   const { limit, offset, page } = pagination(req.query);
