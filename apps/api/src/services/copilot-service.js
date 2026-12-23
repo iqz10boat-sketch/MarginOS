@@ -205,7 +205,7 @@ function sectionForOverview(template, result) {
   return sectionFor(template, result);
 }
 
-export async function getCapabilities(role) {
+export function getCapabilities(role) {
   return getCopilotCapabilities(role, hasPermission);
 }
 
