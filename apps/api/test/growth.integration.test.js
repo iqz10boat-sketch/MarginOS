@@ -57,17 +57,27 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
   acquiredAt:"2026-12-20",attributionMethod:"manual",attributions:[{campaignId,weight:"0.50000000"}]
  }});
  assert.equal(invalid.status,400);
+ const economicsBodies=[];
  for(const row of [
   {i:0,revenue:"2000.00",cost:"1000.00",currency:"INR",status:"active"},
   {i:1,revenue:"500.00",cost:"600.00",currency:"INR",status:"cancelled"},
   {i:3,revenue:"3000.00",cost:"1000.00",currency:"USD",status:"active"}
  ]){
-  const result=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:{
+  const economicsBody={
    acquisitionId:acquisitions[row.i].id,sourceSystem:"subscription-export",sourceRecordId:"econ-"+row.i+"-"+randomUUID(),
    monthStart:"2027-01-01",subscriptionRevenue:row.revenue,variableCosts:row.cost,currency:row.currency,status:row.status
-  }});
-  assert.equal(result.status,201,JSON.stringify(result.payload));
+  };
+  const result=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:economicsBody});
+  assert.equal(result.status,201,JSON.stringify(result.payload));economicsBodies.push(economicsBody);
  }
+ const economicsReplay=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:economicsBodies[0]});
+ assert.equal(economicsReplay.status,200);assert.equal(economicsReplay.payload.data.duplicate,true);
+ const alteredEconomics=await call("/api/v1/growth/economics",{method:"POST",token:owner.accessToken,body:{...economicsBodies[0],subscriptionRevenue:"2001.00"}});
+ assert.equal(alteredEconomics.status,409);
+ const emailKey=await call("/api/v1/growth/acquisitions",{method:"POST",token:owner.accessToken,body:{
+  ...acquisitionPayloads[0],sourceRecordId:"pii-"+randomUUID(),pseudonymousCustomerKey:"person@example.test"
+ }});
+ assert.equal(emailKey.status,400);
  const metric=await call("/api/v1/growth/metrics/calculate",{method:"POST",token:owner.accessToken,body:{
   campaignId,acquisitionPeriodStart:"2026-12-01",acquisitionPeriodEnd:"2026-12-31",
   contributionMonth:"2027-01-01",currency:"INR",city:"Hyderabad"
@@ -86,6 +96,18 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
  assert.equal(other.status,201);
  const hidden=await call("/api/v1/growth/metrics/runs/"+metric.payload.data.id,{token:other.payload.data.accessToken});
  assert.equal(hidden.status,404);
+ const otherCampaigns=await call("/api/v1/growth/campaigns",{token:other.payload.data.accessToken});
+ assert.equal(otherCampaigns.status,200);assert.equal(otherCampaigns.payload.data.items.length,0);
+ const otherSpend=await call("/api/v1/growth/spend",{token:other.payload.data.accessToken});
+ assert.equal(otherSpend.status,200);assert.equal(otherSpend.payload.data.items.length,0);
+ const foreignChannel=await call("/api/v1/growth/campaigns",{method:"POST",token:other.payload.data.accessToken,body:{
+  channelId:channel.payload.data.id,campaignCode:"cross-tenant",name:"Cross Tenant Attempt"
+ }});
+ assert.equal(foreignChannel.status,404);
+ const ownerDetail=await call("/api/v1/growth/metrics/runs/"+metric.payload.data.id,{token:owner.accessToken});
+ assert.equal(ownerDetail.status,200);
+ const ownerRuns=await call("/api/v1/growth/metrics/runs",{token:owner.accessToken});
+ assert.equal(ownerRuns.status,200);assert.equal(ownerRuns.payload.data.items.length,1);
  await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
   "UPDATE growth_metric_runs SET attributed_spend=0 WHERE tenant_id=$1 AND id=$2",[owner.tenant.id,metric.payload.data.id]
  ),owner.user.id),/immutable snapshots/);
