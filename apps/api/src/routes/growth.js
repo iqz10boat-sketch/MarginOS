@@ -7,12 +7,12 @@ import {asyncRoute,ok,pagination} from "../lib/http.js";
 import {badRequest,notFound} from "../lib/errors.js";
 import {createChannel,createCampaign,createSpend,createAcquisition,createEconomics,calculateCampaignMetrics} from "../services/growth-service.js";
 const router=Router();router.use(authenticate);
-const date=z.string().date(),month=z.string().regex(/^\d{4}-\d{2}-01$/),currency=z.string().regex(/^[A-Z]{3}$/),money=z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
+const date=z.string().date(),month=z.string().regex(/^\d{4}-\d{2}-01$/),currency=z.string().regex(/^[A-Z]{3}$/),money=z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);\nconst pseudonymousKey=z.string().trim().min(8).max(256).refine(value=>! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value),"Use an opaque pseudonymous key, not an email address");
 const channelSchema=z.object({channelCode:z.string().trim().min(1).max(80),name:z.string().trim().min(2).max(160)}).strict();
 const campaignSchema=z.object({channelId:z.string().uuid(),campaignCode:z.string().trim().min(1).max(100),name:z.string().trim().min(2).max(180)}).strict();
 const spendSchema=z.object({campaignId:z.string().uuid(),sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),occurredOn:date,amount:money,currency,city:z.string().trim().max(120).optional().nullable()}).strict();
 const acquisitionSchema=z.object({
- pseudonymousCustomerKey:z.string().trim().min(8).max(256),sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
+ pseudonymousCustomerKey:pseudonymousKey,sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
  acquiredAt:date,city:z.string().trim().max(120).optional().nullable(),productCategory:z.string().trim().max(120).optional().nullable(),
  attributionMethod:z.enum(["first_touch","last_touch","linear","manual"]),
  attributions:z.array(z.object({campaignId:z.string().uuid(),weight:z.string().regex(/^(0?\.\d{1,8}|1(\.0{1,8})?)$/)}).strict()).min(1).max(20)
