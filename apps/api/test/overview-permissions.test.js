@@ -9,7 +9,7 @@ test("Executive Overview advertises only domains readable by the current role", 
     cost: true,
     growth: false,
     scenarios: true,
-    imports: ["ops_event","cost_activity","cost_record"]
+    imports: ["ops_event","cost_activity","cost_record","spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]
   });
   assert.deepEqual(getOverviewSectionsForRole("finance_admin"), {
     spend: true,
@@ -17,7 +17,7 @@ test("Executive Overview advertises only domains readable by the current role", 
     cost: true,
     growth: true,
     scenarios: true,
-    imports: ["ops_event","cost_activity","cost_record","growth_spend"]
+    imports: ["ops_event","cost_activity","cost_record","growth_spend","spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]
   });
   const viewer = getOverviewSectionsForRole("viewer");
   assert.equal(viewer.spend, true);
