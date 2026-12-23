@@ -99,3 +99,45 @@
 .growth-detail-strip{display:flex;flex-wrap:wrap;gap:8px 20px;padding-top:12px;color:#95adbb;font-size:9px}
 @media(max-width:1000px){.growth-metric-form{grid-template-columns:repeat(2,minmax(0,1fr))}.growth-actions{justify-content:flex-start}}
 @media(max-width:760px){.growth-content{padding:11px}.growth-form,.growth-metric-form{grid-template-columns:1fr}.growth-metric-grid{grid-template-columns:1fr 1fr}.growth-result-heading{flex-direction:column}.growth-attribution-row{grid-template-columns:minmax(0,1fr) minmax(90px,.55fr) 24px}.growth-subhead{align-items:flex-start;flex-direction:column}}
+
+
+/* Scenario Lab */
+.scenario-builder{overflow:hidden}
+.scenario-panel-head{align-items:flex-start;padding:17px 19px}
+.scenario-panel-head h2{margin:5px 0;font-size:16px}
+.scenario-panel-head p{font-size:10px;margin:0}
+.scenario-form-body{padding:18px;display:flex;flex-direction:column;gap:20px}
+.scenario-baselines{display:grid;grid-template-columns:1.1fr 1.5fr 1.5fr;gap:12px}
+.scenario-field{display:grid;gap:7px;color:#aabbd0;font-size:10px;font-weight:600;min-width:0}
+.scenario-field input,.scenario-field select{min-width:0;width:100%;border:1px solid #344a61;border-radius:7px;background:#0d1a29;color:#dce7f1;padding:10px;font-size:10px}
+.optional-tag{font-size:8px;color:#8ba0b3;font-weight:500}
+.scenario-baseline-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid #2c4750;background:#2c4750;border-radius:8px;overflow:hidden}
+.scenario-baseline-summary>div{display:flex;flex-direction:column;gap:6px;padding:11px;background:#10242e;min-width:0}
+.scenario-baseline-summary small{color:#7e9ca6;font-size:8px;letter-spacing:.1em}
+.scenario-baseline-summary strong{color:#d0e6e3;font-size:12px;overflow-wrap:anywhere}
+.cost-baseline-summary{border-color:#37495c;background:#37495c}
+.cost-baseline-summary>div{background:#142235}
+.cost-baseline-summary small{color:#8da0b6}
+.cost-baseline-summary strong{color:#d7e1ef}
+.scenario-assumption-section{display:flex;flex-direction:column;gap:11px;border-top:1px solid #27394e;padding-top:17px}
+.scenario-assumption-section>.eyebrow{color:#8ba8b6}
+.scenario-assumption-section p{font-size:9px;margin:3px 0 0}
+.scenario-assumption-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scenario-input-wrap{display:flex;border:1px solid #344a61;border-radius:7px;background:#0d1a29;overflow:hidden}
+.scenario-input-wrap input{border:0;background:transparent;min-width:0;padding:10px;outline:none}
+.scenario-input-wrap span{display:grid;place-items:center;min-width:34px;padding:0 8px;color:#8299ae;background:#17283b;border-left:1px solid #344a61;font-size:10px}
+.scenario-form-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid #27394e;padding-top:16px}
+.scenario-form-footer>.muted{font-size:9px}
+.scenario-results{margin-top:18px}
+.scenario-result-body{padding:17px;display:flex;flex-direction:column;gap:13px}
+.scenario-result-body h3{font-size:12px;color:#cbd9e5;margin:4px 0}
+.scenario-result-body h3 span{font-size:9px;color:#8197ab;font-weight:500;margin-left:5px}
+.scenario-comparison{border:1px solid #2a3c51;border-radius:8px;overflow:hidden}
+.scenario-comparison>div{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(110px,1fr) minmax(110px,1fr);gap:10px;padding:10px 12px;border-bottom:1px solid #26384c;align-items:center;font-size:9px}
+.scenario-comparison>div:last-child{border-bottom:0}
+.scenario-comparison>div>span{color:#8fa1b5}
+.scenario-comparison strong{color:#cdd9e5;font-size:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.scenario-comparison .scenario-comparison-head{background:#132338;color:#7f95ab;font-size:8px;letter-spacing:.1em;font-weight:700}
+.scenario-history{margin-top:18px}
+@media(max-width:1000px){.scenario-baselines{grid-template-columns:1fr 1fr}.scenario-assumption-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.scenario-form-body,.scenario-result-body{padding:11px}.scenario-baselines,.scenario-assumption-grid{grid-template-columns:1fr}.scenario-baseline-summary{grid-template-columns:1fr 1fr}.scenario-form-footer{align-items:stretch;flex-direction:column}.scenario-comparison>div{grid-template-columns:minmax(115px,1.2fr) minmax(90px,1fr) minmax(90px,1fr);gap:7px;padding:9px 8px;font-size:8px}.scenario-comparison strong{font-size:9px}}
