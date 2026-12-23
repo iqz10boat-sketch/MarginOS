@@ -145,3 +145,51 @@ paths:
       responses:
         '200': { description: Review recorded }
         '404': { description: Open exception not found }
+  /costs/activities:
+    get:
+      summary: List tenant operational activity records
+      responses:
+        '200': { description: Paginated activities }
+    post:
+      summary: Ingest a source-identified activity record
+      responses:
+        '201': { description: Activity created }
+        '200': { description: Idempotent replay }
+        '409': { description: Source ID reused with different payload }
+  /costs/records:
+    get:
+      summary: List tenant cost records
+      responses:
+        '200': { description: Paginated cost records }
+    post:
+      summary: Ingest direct activity cost or shared cost pool
+      responses:
+        '201': { description: Cost record created }
+        '200': { description: Idempotent replay }
+        '409': { description: Source ID reused with different payload }
+  /costs/budgets:
+    get:
+      summary: List planned cost baselines
+      responses:
+        '200': { description: Paginated budgets }
+    post:
+      summary: Create a city/activity/period/currency budget baseline
+      responses:
+        '201': { description: Budget created }
+        '409': { description: Matching budget already exists }
+  /costs/metrics/calculate:
+    post:
+      summary: Calculate and persist cost per completed activity
+      responses:
+        '201': { description: Immutable metric snapshot with source lineage }
+  /costs/metrics/runs:
+    get:
+      summary: List saved cost metric snapshots
+      responses:
+        '200': { description: Paginated metric runs }
+  /costs/metrics/runs/{runId}:
+    get:
+      summary: Retrieve a cost metric snapshot
+      responses:
+        '200': { description: Metric run and source lineage }
+        '404': { description: Metric run not found }

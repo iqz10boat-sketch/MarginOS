@@ -33,6 +33,55 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - A run's exposure is a detected amount for review, not confirmed loss or recoverable savings.
 - A reconciliation never changes invoice approval/payment state. Human review is required.
 
+## GrowthPayback
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET/POST | /growth/channels | growth.read / growth.write | List/create marketing channels |
+| GET/POST | /growth/campaigns | growth.read / growth.write | List/create campaigns |
+| GET/POST | /growth/spend | growth.read / growth.write | List/ingest source-identified campaign spend |
+| GET/POST | /growth/acquisitions | growth.read / growth.write | List/ingest pseudonymous acquisitions and weighted campaign attributions |
+| GET/POST | /growth/economics | growth.read / growth.write | List/ingest monthly revenue, variable costs and customer status |
+| POST | /growth/metrics/calculate | growth.write | Calculate and persist a cohort metric snapshot |
+| GET | /growth/metrics/runs | growth.read | List saved metric snapshots |
+| GET | /growth/metrics/runs/:runId | growth.read | Retrieve a saved metric snapshot |
+
+### GrowthPayback semantics
+
+- CAC = campaign spend in the selected acquisition date window divided by campaign-attributed customer equivalents. Multi-campaign attributions contribute fractional equivalents to each selected campaign. If no spend is recorded in the selected currency, CAC is unavailable rather than treated as zero.
+- Monthly contribution = subscription revenue less configured variable costs, multiplied by the campaign attribution weight.
+- Monthly contribution per active customer uses active matching-currency equivalents as its denominator.
+- Recorded retention = active divided by active plus cancelled known matching-currency equivalents. Missing and foreign-currency records are disclosed separately, not silently counted as churn.
+- CAC payback months = CAC divided by monthly contribution per active customer, only when contribution is positive.
+- Attribution is supplied by the caller; this slice does not collect click/touchpoint history or infer the first/last interaction. `first_touch` and `last_touch` require one campaign at weight 1; `linear` requires equal weights; `manual` accepts positive weights that total exactly 1.
+- Recorded retention is a single selected-month status ratio, not a longitudinal retention curve. Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
+- Customer source keys are HMAC-SHA-256 hashed with a tenant namespace before persistence. Set a stable, random `CUSTOMER_KEY_HASH_SECRET` (at least 32 characters). Development/test environments may fall back to `JWT_ACCESS_SECRET`; production refuses to start without the dedicated secret. This is pseudonymisation, not anonymisation or encryption; treat the digest as sensitive and send opaque source keys, never direct PII. Secret rotation requires a planned rehash if stable customer-key matching is later used.
+- Each acquisition row represents one acquisition/cohort event. This slice does not deduplicate different source record IDs by customer-key hash; the upstream source must prevent duplicate new-customer events before ingestion if CAC should represent distinct newly acquired customers.
+- Spend, acquisition, attribution and monthly-economics source rows reject direct database updates/deletes. There is no in-product correction/supersession workflow in this slice; authorised corrections require a controlled operator migration/rebuild process. Metric runs are immutable and preserve included/excluded source IDs as lineage.
+
 ## Not yet exposed
 
-Contracts/rates CRUD, imports, cost, operations events, growth/cohorts, scenarios, reports, audit querying, Copilot tools and user administration are not yet API-complete.
+Contracts/rates CRUD, CSV import staging, Scenario Lab, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
+
+## Cost Intelligence
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | /costs/activities | cost.write | Ingest a source-identified activity |
+| GET | /costs/activities | cost.read | List tenant activities |
+| POST | /costs/records | cost.write | Ingest a direct or shared cost record |
+| GET | /costs/records | cost.read | List tenant cost records |
+| POST | /costs/budgets | cost.write | Create a planned cost baseline |
+| GET | /costs/budgets | cost.read | List budget baselines |
+| POST | /costs/metrics/calculate | cost.read | Calculate and persist a cost metric snapshot |
+| GET | /costs/metrics/runs | cost.read | List saved metric runs |
+| GET | /costs/metrics/runs/:runId | cost.read | Retrieve a saved metric snapshot |
+
+### Cost metric semantics
+
+- Cost per completed activity = selected direct cost plus selected shared cost pools divided by activity records with completed status and completion timestamp inside the selected period.
+- Failed, cancelled and in-progress activity records do not enter the denominator.
+- Direct costs must reference an activity; city/warehouse/vendor dimensions are checked against and inherited from the linked activity when present.
+- Shared cost pools must declare the supported allocation basis `completed_activities`.
+- Exact currency matches only. Other currencies are counted as excluded; no FX conversion occurs.
+- Metric runs store formula version, dimensions and source record IDs in an immutable snapshot.

@@ -31,3 +31,39 @@
 - Added idempotent event intake, advisory-lock serialization by entity/correlation, 24-hour correlation lookup, deterministic rule findings, explainable review scores and human resolution audit records.
 - Added authenticated event/exception APIs, React OpsRadar page, unit tests and PostgreSQL-backed integration coverage.
 - OpsRadar awaits the Actions run for commit 9dc6ac9 before it can be called verified.
+
+## 2026-12-22 — Cost Intelligence first functional vertical slice
+
+- Added tenant-RLS tables for operational activities, direct/shared costs, budgets and immutable metric snapshots.
+- Added source-key idempotency with payload conflict detection for activity and cost records.
+- Added decimal-safe cost-per-completed-activity calculations with an explicit completed-only denominator.
+- Added exact-currency filtering, budget variance, category contributors and source ID lineage.
+- Added role-protected APIs, React workflows, unit tests and a PostgreSQL-backed integration test.
+- Commit f130fb659d465c7e2dffaa10b1ba50a793118e79; Actions run 51049290410 pending.
+
+## 2026-12-22 — Cost Intelligence hardening and CI verification
+
+- Metric snapshot calculation now requires cost.write, not the read permission.
+- Concurrent budget duplicates return a domain conflict rather than a raw database error.
+- Expanded integration coverage for conflicting source IDs, budget duplication, cross-tenant metric reads and database-enforced immutable snapshots.
+- GitHub Actions run 51049844097 passed 22 tests, 0 failed, 0 skipped, plus migrations, static checks and the production web build.
+
+## 2026-12-23 — GrowthPayback React workflow
+
+- Resumed the existing `feature/growth-payback` branch and preserved the previously committed backend/migration.
+- Added the authenticated React workflow for channel/campaign setup, campaign spend, pseudonymous acquisitions, weighted attribution, monthly customer economics and metric history/detail.
+- Added cohort metric calculation, formula/lineage disclosure, loading/empty/error states and role-aware write controls.
+- Added route integration and responsive module styling. The backend CI run for commit 4d63030 passed 26 tests; a fresh Actions run is required for this full UI commit.
+
+
+## 2026-12-23 — GrowthPayback end-to-end slice and CI verification
+
+- Completed the authenticated React workflow for channel directory, campaigns, campaign spend, pseudonymous acquisitions, weighted attributions, monthly economics, metric calculation, saved history and snapshot detail.
+- Wired the GrowthPayback route and responsive styles into the existing React workspace.
+- Added HMAC-SHA-256 customer-key pseudonymisation with a tenant namespace. Production requires a dedicated `CUSTOMER_KEY_HASH_SECRET`; email-shaped key values are rejected.
+- Kept decimal arithmetic exact in metric calculations and in the frontend contribution display.
+- Added migration 005 to enforce append-only source rows for spend, acquisitions, attributions and monthly economics; metric runs remain immutable.
+- Expanded PostgreSQL integration tests for ingestion replay/conflicts, cross-tenant isolation, pseudonym separation, list/detail APIs, invalid month values and source/snapshot mutation rejection.
+- GitHub Actions run 51270554977 passed on code head b6a6a32eec9a7074b9e1d7631889e8f9962dfe38: 29 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
+- Corrected the CAC denominator edge case: CAC remains unavailable when no selected-currency spend rows exist, including when only foreign-currency spend is present.
+- Documented boundaries: caller-supplied attribution weights, no clickstream inference, source acquisition deduplication remains upstream, no FX conversion and no external marketing/CRM connectors.
