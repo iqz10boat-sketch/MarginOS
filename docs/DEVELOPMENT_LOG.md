@@ -82,3 +82,20 @@
 - Added tenant-scoped, permission-protected, paginated audit event search with action/resource/outcome/actor/time filters.
 - Added read-only React Audit Log with metadata evidence, request IDs and pagination.
 - Added an integration test for tenant isolation, filters, actor resolution and invalid date ranges. Dedicated CI verification pending.
+
+
+## 2026-12-23 — Data Imports first CSV vertical slice
+
+- Added migration 007 for tenant-scoped import batches and rows, checksum deduplication, RLS and committed batch immutability.
+- Added a bounded CSV parser (1 MB / 5,000 rows), explicit allow-listed schemas and cross-field validation for Cost Intelligence activities/records, GrowthPayback spend and OpsRadar events.
+- Added batch stage, list, preview and atomic commit APIs; commit delegates to existing destination domain services so their source idempotency and audit paths are preserved.
+- Added Data Imports UI for dataset selection, CSV upload, row validation preview, commit and history.
+- Integration coverage exercises duplicate rows, rejected batches, workspace isolation, and processing across all four datasets. Initial CI runs found and fixed an undefined decimal validator reference in both CSV schemas; latest full verification still pending.
+
+## 2026-12-23 — Reports first immutable snapshot workflow
+
+- Added migration 008 and tenant-RLS immutable report_runs.
+- Added finance, growth, operations and workspace summaries using existing saved metrics and event/exception records.
+- Added tenant-scoped create/list/detail APIs and a React report builder/history view.
+- Saved report snapshots store parameters, formula version, results and explicit source lineage. No FX conversion or causal claims are made.
+- Combined CI verification pending.
