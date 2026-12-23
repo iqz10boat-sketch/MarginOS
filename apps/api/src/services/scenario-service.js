@@ -54,5 +54,5 @@ export async function createScenarioRun(client, { tenantId, actorId, requestId, 
     tenantId,actorId,action:"scenario.calculated",resourceType:"scenario_run",resourceId:saved.rows[0].id,
     requestId,metadata:{growthMetricRunId:growthResult.rows[0].id,costMetricRunId:cost?.id??null,formulaVersion:results.formulaVersion}
   });
-  return { id:saved.rows[0].id,name:body.name,createdAt:saved.rows[0].created_at,...results,sourceLineage };
+  return { id:saved.rows[0].id,name:body.name,growthMetricRunId:growthResult.rows[0].id,costMetricRunId:cost?.id??null,createdAt:saved.rows[0].created_at,formulaVersion:results.formulaVersion,assumptions,results,sourceLineage };
 }

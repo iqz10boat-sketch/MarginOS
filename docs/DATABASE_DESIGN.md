@@ -44,3 +44,10 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 - `marketing_spend`, `customer_acquisitions`, `acquisition_attributions` and `customer_monthly_economics` are append-only at the database trigger layer. No in-product correction/supersession workflow exists yet; authorised corrections require a controlled operator migration/rebuild.
 - `growth_metric_runs` stores immutable formula-versioned CAC, contribution, recorded retention, coverage and payback snapshots with source lineage.
 - Every GrowthPayback table uses ENABLE/FORCE ROW LEVEL SECURITY.
+
+
+## Scenario Lab
+
+- `scenario_runs` stores the selected GrowthPayback metric run, optional Cost Intelligence metric run, bounded assumptions, formula version, computed results and both source-lineage objects.
+- Composite tenant foreign keys prevent a scenario from referencing a metric snapshot in another workspace.
+- Scenario runs use ENABLE/FORCE ROW LEVEL SECURITY and a database trigger that rejects UPDATE and DELETE; each row is a reproducible historical simulation.

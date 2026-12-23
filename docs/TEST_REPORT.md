@@ -37,3 +37,12 @@ GrowthPayback code head `b6a6a32eec9a7074b9e1d7631889e8f9962dfe38` passed GitHub
 - Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
 - Reviewer concurrency, worker retry/dead-letter, CSV parser, browser E2E, load, dependency and secret-scanning tests.
 - No performance, production-readiness or security-certification claims are made.
+
+
+## Scenario Lab
+
+The connected Scenario Lab implementation is on `feature/scenario-lab-complete`.
+
+- Unit tests cover Decimal-based growth/cost sensitivity, unavailable denominators, baseline payback and retention bounds.
+- PostgreSQL integration coverage exercises the end-to-end GrowthPayback/Cost Intelligence baseline path, saved scenario list/detail, cross-tenant isolation and database-enforced immutable snapshots.
+- Final feature head `4a9f561cbdcafc595a85f633db9b3cec3c148ff0` passed GitHub Actions run [51314209764](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51314209764). The full suite reported 34 passed, 0 failed and 0 skipped. CI applied migrations 001–006, including `006_scenario_lab`, then passed API static checks and the React production build. The Vite build emits a 662.66 kB minified main JS chunk warning; code splitting remains a performance follow-up.

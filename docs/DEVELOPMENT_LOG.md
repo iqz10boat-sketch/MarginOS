@@ -67,3 +67,13 @@
 - GitHub Actions run 51270554977 passed on code head b6a6a32eec9a7074b9e1d7631889e8f9962dfe38: 29 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
 - Corrected the CAC denominator edge case: CAC remains unavailable when no selected-currency spend rows exist, including when only foreign-currency spend is present.
 - Documented boundaries: caller-supplied attribution weights, no clickstream inference, source acquisition deduplication remains upstream, no FX conversion and no external marketing/CRM connectors.
+
+
+## 2026-12-23 — Scenario Lab end-to-end completion increment
+
+- Mounted the Scenario Lab API router and added a tenant-scoped baseline endpoint for GrowthPayback and Cost Intelligence metric runs.
+- Normalised create/list/detail response contracts and retained immutable run assumptions, results, formula versions and source lineage.
+- Corrected role permissions so scenario authors can read their runs and read-only reviewers can inspect them without write access.
+- Replaced the Scenario Lab placeholder with a React workflow to select baselines, change bounded assumptions, save simulations and inspect baseline-versus-simulated results.
+- Added decimal-engine unit tests and PostgreSQL integration coverage for scenario calculations, baseline discovery, tenant isolation and append-only persistence.
+- GitHub Actions run 51314209764 passed on final feature head 4a9f561cbdcafc595a85f633db9b3cec3c148ff0: 34 tests passed, 0 failed, 0 skipped; migrations 001–006 applied; static checks and the React production build passed. Vite reported a 662.66 kB minified main JS chunk, so route-level code splitting remains a frontend performance follow-up. This is not production certification.

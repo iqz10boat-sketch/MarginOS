@@ -65,6 +65,7 @@ export function calculateScenario({ growth, cost = null, assumptions }) {
         attributedSpend: fixed(baseSpend, 2),
         acquiredCustomerEquivalents: fixed(baseAcquisitions, 8),
         customerAcquisitionCost: fixed(baseCac, 4),
+        cacPaybackMonths: fixed(baseCac !== null && baseContributionPerActive !== null && baseContributionPerActive.gt(0) ? baseCac.div(baseContributionPerActive) : null, 4),
         monthlyContributionPerActiveCustomer: fixed(baseContributionPerActive, 4),
         weightedActiveContribution: fixed(baseActiveContribution, 2),
         recordedRetentionRate: fixed(baseRetention, 4),

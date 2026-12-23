@@ -23,3 +23,14 @@ test("cost write permission is limited to finance admins, operations managers an
   assert.equal(hasPermission("finance_reviewer","cost.write"),false);
   assert.equal(hasPermission("analyst","cost.write"),false);
 });
+
+test("scenario permissions give write roles the ability to inspect their own runs", () => {
+  assert.equal(hasPermission("finance_admin", "scenario.read"), true);
+  assert.equal(hasPermission("finance_admin", "scenario.write"), true);
+  assert.equal(hasPermission("operations_manager", "scenario.read"), true);
+  assert.equal(hasPermission("operations_manager", "scenario.write"), true);
+  assert.equal(hasPermission("finance_reviewer", "scenario.read"), true);
+  assert.equal(hasPermission("finance_reviewer", "scenario.write"), false);
+  assert.equal(hasPermission("viewer", "scenario.read"), true);
+  assert.equal(hasPermission("viewer", "scenario.write"), false);
+});
