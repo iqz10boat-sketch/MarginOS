@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "scripts": { "start": "node src/worker.js", "dev": "node --watch src/worker.js" },
-  "dependencies": { "bullmq": "^5.34.10", "dotenv": "^16.4.7", "ioredis": "^5.4.2", "pino": "^9.6.0" }
+  "dependencies": { "bullmq": "^5.34.10", "dotenv": "^16.4.7", "ioredis": "^5.4.2", "pino": "^10.4.0" }
 }
