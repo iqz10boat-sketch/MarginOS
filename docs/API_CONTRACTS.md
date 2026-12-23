@@ -33,6 +33,30 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - A run's exposure is a detected amount for review, not confirmed loss or recoverable savings.
 - A reconciliation never changes invoice approval/payment state. Human review is required.
 
+## GrowthPayback
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET/POST | /growth/channels | growth.read / growth.write | List/create marketing channels |
+| GET/POST | /growth/campaigns | growth.read / growth.write | List/create campaigns |
+| GET/POST | /growth/spend | growth.read / growth.write | List/ingest source-identified campaign spend |
+| GET/POST | /growth/acquisitions | growth.read / growth.write | List/ingest pseudonymous acquisitions and weighted campaign attributions |
+| GET/POST | /growth/economics | growth.read / growth.write | List/ingest monthly revenue, variable costs and customer status |
+| POST | /growth/metrics/calculate | growth.write | Calculate and persist a cohort metric snapshot |
+| GET | /growth/metrics/runs | growth.read | List saved metric snapshots |
+| GET | /growth/metrics/runs/:runId | growth.read | Retrieve a saved metric snapshot |
+
+### GrowthPayback semantics
+
+- CAC = campaign spend in the selected acquisition date window divided by attributed customer equivalents. Multi-touch weights allocate fractional equivalents.
+- Monthly contribution = subscription revenue less configured variable costs, multiplied by the campaign attribution weight.
+- Monthly contribution per active customer uses active matching-currency equivalents as its denominator.
+- Recorded retention = active divided by active plus cancelled known matching-currency equivalents. Missing and foreign-currency records are disclosed separately, not silently counted as churn.
+- CAC payback months = CAC divided by monthly contribution per active customer, only when contribution is positive.
+- Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
+- Customer source keys are SHA-256 hashed before persistence. Send only opaque pseudonymous keys, never direct PII.
+- Metric runs are immutable and preserve included/excluded source IDs as lineage.
+
 ## Not yet exposed
 
 Contracts/rates CRUD, imports, cost, operations events, growth/cohorts, scenarios, reports, audit querying, Copilot tools and user administration are not yet API-complete.
