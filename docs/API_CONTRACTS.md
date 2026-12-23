@@ -12,6 +12,26 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 | POST | /auth/logout | Revoke current refresh session |
 | GET | /auth/me | Return current user and tenant role |
 
+## Credit Notes
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /credit-notes | spend.read | List credit note ledger |
+| GET | /credit-notes/invoices | spend.read | List eligible invoices and original invoice lines with reserved credit quantities |
+| POST | /credit-notes | spend.write | Create a draft credit note |
+| GET | /credit-notes/:creditNoteId | spend.read | Retrieve a draft or posted credit note and its lines |
+| POST | /credit-notes/:creditNoteId/post | spend.write | Revalidate remaining invoice-line quantities and post the credit |
+| POST | /credit-notes/:creditNoteId/void | spend.write | Void a draft and release its reserved quantity |
+
+### Credit note semantics
+
+- A credit note must reference an existing non-void invoice and its original invoice lines. Currency and line unit prices must match the source invoice; line tax is validated proportionally to the credited quantity.
+- Draft credit notes reserve quantity when another draft is created, but do not alter invoice reconciliation.
+- Posting locks the original invoice and rechecks remaining quantities against already posted credits. Concurrent posting attempts are serialized by the invoice row lock.
+- Only posted credit-note quantities reduce previously billed quantities in future invoice reconciliations. Voided drafts are excluded.
+- Posted credit notes and their lines are database-enforced immutable snapshots. Creation, posting and voiding are audited.
+- This is a quantity-and-tax credit workflow; cash refund, accounts-payable settlement, payment reversal and external ERP synchronization are not performed.
+
 ## SpendGuard
 
 | Method | Route | Permission | Purpose |
