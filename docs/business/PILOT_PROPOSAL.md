@@ -33,3 +33,16 @@ Data-processing approval, least-privilege source export, tenant access policy, r
 ## Exit decision
 
 Proceed only if the customer confirms the workflow is valuable, data quality is sufficient, results are repeatable, false positives are acceptable and the product fits alongside existing systems. Otherwise, revise the problem hypothesis rather than claiming savings.
+
+
+## Paid-pilot offer shape (to validate with the customer)
+
+Propose a fixed-scope, time-boxed evaluation rather than a broad platform rollout:
+
+- **Workflow:** vendor → purchase order → goods receipt → invoice → evidence-backed discrepancy review.
+- **Boundary:** one city or business unit, a named finance owner, a pre-agreed small vendor set and a bounded historical period. Set precise record counts with the customer after discovery.
+- **Operating mode:** read-only source export, staged import and shadow-mode findings. Existing ERP, approval and payment systems remain authoritative. No automated approval or payment actions.
+- **Commercial terms:** agree a paid pilot fee, setup/data-preparation responsibilities, permitted data scope and a decision date before onboarding. A later subscription is a separate decision.
+- **Baseline and scorecard:** obtain current processing/review times before the pilot. Track import completeness, PO/GRN/invoice reference match rate, exception precision after finance review, false-positive reasons, reviewer minutes per invoice, time to collect evidence and accepted discrepancy outcomes.
+- **Exit criteria:** finance owner signs off data quality, repeatability, reviewer usefulness, exception precision and security requirements. Compare observed time/workflow changes with the baseline. Detected exposure, accepted discrepancies, realised recoveries and measured time savings remain separate values.
+- **Customer prerequisites:** written data-processing approval, a limited source export, secure transfer, retention/deletion agreement, security review and named reviewers. Never use production credentials or live write access in this shadow-mode evaluation.
