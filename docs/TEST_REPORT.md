@@ -69,6 +69,6 @@ Scenario Lab commit `232d5a0bf159b8c63c2569d086807cca57f2e3d1` passed GitHub Act
 
 ## Credit Notes
 
-- Migration `011_credit_notes` adds tenant-RLS credit-note headers and lines, invoice-scoped numbering, and database-enforced immutability for posted credits.
+- Migrations `011_credit_notes` and `012_credit_note_immutability_hardening` add tenant-RLS credit-note headers/lines, invoice-scoped numbering, draft reservation, posted quantity deductions, content immutability, and database-enforced posted/void line rules.
 - Integration coverage verifies source invoice setup, draft reservation, over-credit rejection, no reconciliation effect before posting, posted quantity deduction from future billed-quantity calculations, posted header/line immutability and tenant isolation.
 - Latest combined CI run required after these changes; report its final result from the actual branch-head Actions run.
