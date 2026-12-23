@@ -11,6 +11,7 @@ import AuditLog from "./pages/AuditLog.jsx";
 import DataImports from "./pages/DataImports.jsx";
 import Reports from "./pages/Reports.jsx";
 import EvidenceCopilot from "./pages/EvidenceCopilot.jsx";
+import Settings from "./pages/Settings.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
 
 function Protected({ children }) {
@@ -33,7 +34,7 @@ export default function App() {
       <Route path="imports" element={<DataImports />} />
       <Route path="reports" element={<Reports />} />
       <Route path="audit" element={<AuditLog />} />
-      <Route path="settings" element={<ModuleStatus title="Settings" />} />
+      <Route path="settings" element={<Settings />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;
