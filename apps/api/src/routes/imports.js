@@ -12,7 +12,7 @@ const router=Router();router.use(authenticate);
 const stageLimiter=rateLimit({windowMs:60_000,max:10,standardHeaders:true,legacyHeaders:false});
 const commitLimiter=rateLimit({windowMs:60_000,max:20,standardHeaders:true,legacyHeaders:false});
 const stageSchema=z.object({
-  sourceType:z.enum(["ops_event","cost_activity","cost_record","growth_spend"]),
+  sourceType:z.enum(["ops_event","cost_activity","cost_record","growth_spend","spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]),
   fileName:z.string().trim().min(1).max(160),csvText:z.string().min(1).max(1_500_000)
 }).strict();
 function permissionFor(sourceType,kind) {

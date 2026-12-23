@@ -1,4 +1,5 @@
 import { z } from "zod";
+import Decimal from "decimal.js";
 import { badRequest } from "../lib/errors.js";
 
 export const MAX_CSV_BYTES = 1_500_000;
@@ -14,6 +15,35 @@ const datetime = z.string().datetime({ offset: true });
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const money = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
 const optionalText = max => z.string().trim().max(max).optional().nullable();
+function parseJsonCell(value,label,maxBytes=50_000){
+  let result;
+  try{result=JSON.parse(value);}catch{throw new Error(label+" must contain valid JSON");}
+  if(!Array.isArray(result))throw new Error(label+" must be a JSON array");
+  if(Buffer.byteLength(JSON.stringify(result),"utf8")>maxBytes)throw new Error(label+" exceeds the "+maxBytes+" byte limit");
+  return result;
+}
+const poLinesSchema=z.array(z.object({
+  lineId:requiredText(120),description:requiredText(240),quantity,unitPrice:quantity
+}).strict().superRefine((line,ctx)=>{
+  if(new Decimal(line.quantity).lte(0))ctx.addIssue({code:z.ZodIssueCode.custom,path:["quantity"],message:"PO line quantity must be positive"});
+})).min(1).max(100);
+const receiptLinesSchema=z.array(z.object({
+  sourceLineId:requiredText(120),acceptedQuantity:quantity,rejectedQuantity:quantity.default("0")
+}).strict()).min(1).max(100);
+const invoiceLinesSchema=z.array(z.object({
+  sourceLineId:requiredText(120),description:requiredText(240),
+  quantity,unitPrice:quantity,taxAmount:money.default("0.00")
+}).strict().superRefine((line,ctx)=>{
+  if(new Decimal(line.quantity).lte(0))ctx.addIssue({code:z.ZodIssueCode.custom,path:["quantity"],message:"Invoice line quantity must be positive"});
+}));
+function uniqueLineIds(lines,ctx){
+  const seen=new Set();
+  for(const [index,line] of lines.entries()){
+    const key=line.lineId??line.sourceLineId;
+    if(seen.has(key))ctx.addIssue({code:z.ZodIssueCode.custom,path:[index,line.lineId?"lineId":"sourceLineId"],message:"Line identifiers must be unique within this record"});
+    seen.add(key);
+  }
+}
 const requiredText = max => z.string().trim().min(1).max(max);
 
 function validateEventAttributes(attributes, ctx) {
@@ -130,6 +160,75 @@ const templates = {
       amount: money, currency, city: optionalText(120)
     }).strict(),
     toBody: row => row,
+    idempotencyField: "sourceRecordId"
+  },
+
+  spend_vendor: {
+    title: "SpendGuard vendor",
+    description: "Load vendors before their purchase orders. Source identifiers are retained for repeatable imports.",
+    readPermission: "spend.read", writePermission: "spend.write",
+    required: ["sourceSystem","sourceRecordId","name","defaultCurrency"],
+    optional: ["taxId","email"],
+    columns: ["sourceSystem","sourceRecordId","name","taxId","defaultCurrency","email"],
+    schema: z.object({
+      sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
+      name: requiredText(160), taxId: optionalText(40),
+      defaultCurrency: currency, email: z.string().email().max(254).optional().nullable()
+    }).strict(),
+    toBody: row => row, idempotencyField: "sourceRecordId"
+  },
+  spend_purchase_order: {
+    title: "SpendGuard purchase order",
+    description: "Load one purchase order per row. Put its line items in the JSON linesJson cell with stable lineId values.",
+    readPermission: "spend.read", writePermission: "spend.write",
+    required: ["sourceSystem","sourceRecordId","vendorSourceRecordId","poNumber","orderDate","currency","linesJson"],
+    optional: [],
+    columns: ["sourceSystem","sourceRecordId","vendorSourceRecordId","poNumber","orderDate","currency","linesJson"],
+    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    schema: z.object({
+      sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
+      vendorSourceRecordId: requiredText(160), poNumber: requiredText(80),
+      orderDate: date, currency, lines: poLinesSchema
+    }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
+    idempotencyField: "sourceRecordId"
+  },
+  spend_goods_receipt: {
+    title: "SpendGuard goods receipt",
+    description: "Load accepted/rejected receipt quantities against sourceLineId values from the imported purchase order.",
+    readPermission: "spend.read", writePermission: "spend.write",
+    required: ["sourceSystem","sourceRecordId","purchaseOrderSourceRecordId","receiptNumber","receivedAt","linesJson"],
+    optional: [],
+    columns: ["sourceSystem","sourceRecordId","purchaseOrderSourceRecordId","receiptNumber","receivedAt","linesJson"],
+    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    schema: z.object({
+      sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
+      purchaseOrderSourceRecordId: requiredText(160), receiptNumber: requiredText(80),
+      receivedAt: datetime, lines: receiptLinesSchema
+    }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
+    idempotencyField: "sourceRecordId"
+  },
+  spend_invoice: {
+    title: "SpendGuard supplier invoice",
+    description: "Load an invoice linked to imported vendor, PO and PO-line identifiers. Reconcile only after commit.",
+    readPermission: "spend.read", writePermission: "spend.write",
+    required: ["sourceSystem","sourceRecordId","vendorSourceRecordId","purchaseOrderSourceRecordId","invoiceNumber","invoiceDate","currency","subtotal","taxTotal","additionalCharges","totalAmount","linesJson"],
+    optional: [],
+    columns: ["sourceSystem","sourceRecordId","vendorSourceRecordId","purchaseOrderSourceRecordId","invoiceNumber","invoiceDate","currency","subtotal","taxTotal","additionalCharges","totalAmount","linesJson"],
+    toBody(row) { return {...row,lines:parseJsonCell(row.linesJson,"linesJson")}; },
+    schema: z.object({
+      sourceSystem: requiredText(80), sourceRecordId: requiredText(160),
+      vendorSourceRecordId: requiredText(160), purchaseOrderSourceRecordId: requiredText(160),
+      invoiceNumber: requiredText(80), invoiceDate: date, currency,
+      subtotal: money, taxTotal: money, additionalCharges: money, totalAmount: money,
+      lines: invoiceLinesSchema
+    }).strict().superRefine((value,ctx)=>{
+      uniqueLineIds(value.lines,ctx);
+      const subtotal=value.lines.reduce((sum,line)=>sum.plus(new Decimal(line.quantity).times(new Decimal(line.unitPrice))),new Decimal(0));
+      const taxes=value.lines.reduce((sum,line)=>sum.plus(line.taxAmount),new Decimal(0));
+      if(subtotal.minus(value.subtotal).abs().gt("0.01"))ctx.addIssue({code:z.ZodIssueCode.custom,path:["subtotal"],message:"Subtotal must equal the sum of invoice line amounts"});
+      if(taxes.minus(value.taxTotal).abs().gt("0.01"))ctx.addIssue({code:z.ZodIssueCode.custom,path:["taxTotal"],message:"Tax total must equal the sum of invoice line tax amounts"});
+      if(subtotal.plus(taxes).plus(value.additionalCharges).minus(value.totalAmount).abs().gt("0.01"))ctx.addIssue({code:z.ZodIssueCode.custom,path:["totalAmount"],message:"Total must equal subtotal, tax and additional charges"});
+    }),
     idempotencyField: "sourceRecordId"
   }
 };

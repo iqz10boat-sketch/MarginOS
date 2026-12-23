@@ -4,6 +4,7 @@ import { badRequest, conflict, notFound } from "../lib/errors.js";
 import { createCostActivity, createCostRecord } from "./cost-service.js";
 import { createSpend } from "./growth-service.js";
 import { ingestOperationalEvent } from "./opsradar-service.js";
+import { importSpendVendor,importSpendPurchaseOrder,importSpendGoodsReceipt,importSpendInvoice } from "./spendguard-import-service.js";
 import { IMPORT_TEMPLATES, validateImportCsv } from "./import-engine.js";
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
 function publicBatch(row) {
@@ -87,7 +88,7 @@ export async function commitImportBatch(client,{tenantId,actorId,requestId,batch
   let committedRowCount=0,duplicateRowCount=0;
   for(const row of rows.rows) {
     const body=row.normalized_data;
-    let target,duplicate=false;
+    let target,duplicate=false,result;
     switch(batch.source_type) {
       case "ops_event": {
         const result=await ingestOperationalEvent(client,{tenantId,actorId,requestId,event:body});
@@ -105,8 +106,14 @@ export async function commitImportBatch(client,{tenantId,actorId,requestId,batch
         const result=await createSpend(client,{tenantId,actorId,requestId,body});
         target=result.record.id;duplicate=result.duplicate;break;
       }
+      case "spend_vendor": result=await importSpendVendor(client,{tenantId,actorId,requestId,body}); break;
+      case "spend_purchase_order": result=await importSpendPurchaseOrder(client,{tenantId,actorId,requestId,body}); break;
+      case "spend_goods_receipt": result=await importSpendGoodsReceipt(client,{tenantId,actorId,requestId,body}); break;
+      case "spend_invoice": result=await importSpendInvoice(client,{tenantId,actorId,requestId,body}); break;
       default:throw badRequest("Unsupported import source type");
     }
+    if(result){target=result.event?.id??result.activity?.id??result.record?.id??result.id;duplicate=Boolean(result.duplicate);}
+    if(!target)throw conflict("The import service did not return a target record identifier");
     await client.query("UPDATE import_batch_rows SET status='committed',target_record_id=$3 WHERE tenant_id=$1 AND id=$2",[tenantId,row.id,target]);
     committedRowCount++;
     if(duplicate)duplicateRowCount++;
