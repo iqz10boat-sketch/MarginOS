@@ -12,6 +12,21 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 | POST | /auth/logout | Revoke current refresh session |
 | GET | /auth/me | Return current user and tenant role |
 
+## Executive Overview
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /overview | Authenticated; each section filtered by its domain read permission | Return a tenant-scoped summary of the business domains the current role may read |
+
+### Executive Overview semantics
+
+- The response includes only sections the current role may read: SpendGuard, OpsRadar, Cost Intelligence, GrowthPayback, Scenario Lab and Data Imports.
+- The server reads existing domain counts, open exception queues and saved metric snapshots. It does not calculate or infer new financial metrics.
+- Detected invoice exposure is grouped by reconciliation currency. Different currencies are not added together or converted.
+- Cost and GrowthPayback values remain individual saved snapshots with their periods, currencies and formula versions. Snapshots are not aggregated across unlike periods or currencies.
+- Scenario values are labelled what-if simulations. Import status counts and batch history include only source types readable by the caller.
+- The route is read-only and does not mutate source records.
+
 ## SpendGuard
 
 | Method | Route | Permission | Purpose |

@@ -23,6 +23,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection.
 - Evidence Copilot registered read-only queries over tenant-scoped invoice/operational exceptions and saved cost, growth and scenario snapshots, with append-only query audit metadata and source references (first slice; no LLM connector).
 - Data Imports staged CSV batches with strict source schemas, row-level validation previews, SHA-256 duplicate-upload detection, explicit atomic commits and source-service idempotency (CI-verified in Actions run 51320006549: 45 tests, 0 failures/skips; migrations 001–007, static checks and production build passed).
+- Executive Overview role-filtered cross-domain counts, open exception summaries, per-currency detected exposure, latest formula-versioned cost/growth snapshots, scenario history and import status (feature branch; CI verification pending).
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.

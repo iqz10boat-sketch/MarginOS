@@ -9,6 +9,7 @@ import GrowthPayback from "./pages/GrowthPayback.jsx";
 import ScenarioLab from "./pages/ScenarioLab.jsx";
 import Copilot from "./pages/Copilot.jsx";
 import DataImports from "./pages/DataImports.jsx";
+import ExecutiveOverview from "./pages/ExecutiveOverview.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
 
 function Protected({ children }) {
@@ -22,7 +23,7 @@ export default function App() {
   return <Routes>
     <Route path="/login" element={session ? <Navigate to="/" replace /> : <Login />} />
     <Route path="/" element={<Protected><Shell /></Protected>}>
-      <Route index element={<ModuleStatus overview />} />
+      <Route index element={<ExecutiveOverview />} />
       <Route path="spendguard" element={<SpendGuard />} />
       <Route path="cost-intelligence" element={<CostIntelligence />} />
       <Route path="opsradar" element={<OpsRadar />} />

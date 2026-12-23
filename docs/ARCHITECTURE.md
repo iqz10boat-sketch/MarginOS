@@ -50,3 +50,8 @@ Evidence Copilot uses a fixed registry of tenant-scoped, parameterized read quer
 ## Data Imports transaction boundary
 
 Imports use two phases. Phase one parses and validates bounded CSV content and stores original cell values plus normalized rows in tenant-scoped staging tables; it does not write source-domain records. Phase two locks the batch and commits all rows through existing OpsRadar, Cost Intelligence or GrowthPayback services using the same transaction-local tenant context. Source idempotency and domain validation remain authoritative. A failure rolls back source writes and batch state. Only committed batches become immutable. Import permissions are inherited per source domain, and batch history is filtered in SQL by the domains the caller can read.
+
+
+## Executive Overview read model
+
+Executive Overview is a read-only tenant transaction over existing domain tables. The API checks the current membership role independently for SpendGuard, OpsRadar, Cost Intelligence, GrowthPayback, Scenario Lab and each Data Imports source type before running a query. It reads counts and latest saved snapshots; it does not create a second analytics store or perform new financial calculations. Exposure is grouped by currency; saved cost/growth snapshots retain their own period, formula version and currency. No snapshot values are combined across unlike periods or currencies.
