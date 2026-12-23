@@ -219,7 +219,7 @@ export default function ScenarioLab() {
     <div className="data-panel scenario-history">
       <div className="panel-head"><div><div className="eyebrow">REPRODUCIBILITY</div><h2>Saved scenarios</h2></div><button className="button button-secondary button-small" onClick={load}>↻ Refresh</button></div>
       <div className="table-wrap"><table><thead><tr><th>SCENARIO</th><th>FORMULA</th><th>PROJECTED CAC</th><th>PROJECTED MONTHLY CONTRIBUTION</th><th>SAVED</th><th></th></tr></thead><tbody>
-        {history.items.map(item => <tr key={item.id}><td><strong>{item.name}</strong></td><td>{item.formula_version}</td><td>{money(item.projected_cac, "from run")}</td><td>{item.projected_monthly_contribution ?? "—"}</td><td>{dateTime(item.created_at)}</td><td><button className="table-action" onClick={() => openRun(item.id)}>View</button></td></tr>)}
+        {history.items.map(item => <tr key={item.id}><td><strong>{item.name}</strong></td><td>{item.formula_version}</td><td>{money(item.projected_cac, item.growth_currency)}</td><td>{money(item.projected_monthly_contribution, item.growth_currency)}</td><td>{dateTime(item.created_at)}</td><td><button className="table-action" onClick={() => openRun(item.id)}>View</button></td></tr>)}
       </tbody></table>{!history.items.length && <div className="table-state">No saved scenarios yet. Select a baseline and calculate your first case.</div>}</div>
       <div className="panel-foot"><span>Immutable snapshots · Versioned formulas · Source metric lineage</span><span>Deterministic model · No predictive AI</span></div>
     </div>
