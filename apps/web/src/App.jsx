@@ -3,6 +3,7 @@ import { useAuth } from "./auth.jsx";
 import Login from "./pages/Login.jsx";
 import Shell from "./pages/Shell.jsx";
 import SpendGuard from "./pages/SpendGuard.jsx";
+import CreditNotes from "./pages/CreditNotes.jsx";
 import OpsRadar from "./pages/OpsRadar.jsx";
 import CostIntelligence from "./pages/CostIntelligence.jsx";
 import GrowthPayback from "./pages/GrowthPayback.jsx";
@@ -26,6 +27,7 @@ export default function App() {
     <Route path="/" element={<Protected><Shell /></Protected>}>
       <Route index element={<ModuleStatus overview />} />
       <Route path="spendguard" element={<SpendGuard />} />
+      <Route path="credit-notes" element={<CreditNotes />} />
       <Route path="cost-intelligence" element={<CostIntelligence />} />
       <Route path="opsradar" element={<OpsRadar />} />
       <Route path="growth-payback" element={<GrowthPayback />} />
