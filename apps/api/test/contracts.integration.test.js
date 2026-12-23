@@ -78,7 +78,7 @@ test("SpendGuard contract rates are effective-dated, immutable and enforced thro
     lines: [{ description: "Standard delivery", quantity: "2", unitPrice: "55.0000", contractRateId: secondRate.payload.data.id }]
   }});
   assert.equal(po.status, 201, JSON.stringify(po.payload));
-  assert.equal(po.payload.data.lines[0].contractRateCode, "DELIVERY-STANDARD");
+  assert.equal(po.payload.data.lines[0].contract_rate_code, "DELIVERY-STANDARD");
   const poLineId = po.payload.data.lines[0].id;
 
   const listed = await call("/api/v1/purchase-orders?page=1&limit=50", { token: owner.accessToken });
