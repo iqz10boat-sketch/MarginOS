@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation and SpendGuard are verified; OpsRadar is CI-verified; Cost Intelligence has a complete first API/UI/data slice, CI-verified on commit aa252b748cd227f17a59c372ac6839486d56a5a5.
+> Current delivery status: foundation/SpendGuard, OpsRadar, Cost Intelligence and the first GrowthPayback API/UI vertical slice are CI-verified. GrowthPayback run 51270109728 passed 28 tests with both migrations 004 and 005 applied.
 
 ## Implemented in this branch
 
@@ -76,11 +76,11 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback has an initial API/UI vertical slice; dedicated post-UI CI verification and deeper validation remain pending. Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified. Its explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Scenario Lab, Evidence Copilot, Data Imports, Reports and user administration are not implemented yet.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
-- The CI integration suite covers key core paths, but complete browser E2E, extensive concurrency/failure-path, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
+- The CI integration suite covers key core paths, but complete browser E2E, broader concurrency/failure-path coverage, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
 
 See docs/IMPLEMENTATION_PLAN.md for the delivery sequence and docs/DEVELOPMENT_LOG.md for changes made to date.
 
