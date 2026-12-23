@@ -84,9 +84,32 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 
 Supported exact filters: `action`, `resourceType`, `outcome`, `actorId`, `from` and `to`. Results are paginated and sorted newest first. There are no audit mutation routes.
 
+## Data Imports
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | /imports/batches | imports.write | Parse and stage a CSV batch with row validation |
+| GET | /imports/batches | imports.read | List tenant batches |
+| GET | /imports/batches/:batchId | imports.read | Inspect staged rows and validation evidence |
+| POST | /imports/batches/:batchId/commit | imports.write | Atomically commit a fully valid batch |
+
+Supported dataset identifiers and headers are explicitly allow-listed: `cost.activities`, `cost.records`, `growth.spend` and `ops.events`. Uploads are limited to 1 MB and 5,000 data rows. Unknown or duplicate headers are rejected. Each row is validated against the destination service schema plus cross-field rules before the batch can be marked `validated`. Batches with any invalid row are `rejected` and cannot be committed.
+
+The original CSV file is not stored as a blob, but raw staged row values and normalized values are retained in the database for preview, traceability and validation. Treat staged rows as sensitive. File content is checksummed per tenant and dataset; exact duplicate file submissions conflict. During commit, each row is processed through the existing Cost Intelligence, GrowthPayback or OpsRadar service in the same tenant transaction. Any row failure rolls back the entire batch. Existing source-system/source-record idempotency distinguishes new records from duplicates.
+
+## Reports
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | /reports/runs | reports.write | Generate and save a domain or workspace report snapshot |
+| GET | /reports/runs | reports.read | List saved report snapshots |
+| GET | /reports/runs/:reportId | reports.read | Retrieve report results and source lineage |
+
+Supported report types: `finance_summary`, `growth_summary`, `operations_summary`, `workspace_summary`. Optional ISO date-time filters apply to source metric/event creation times where supported. Snapshots store formula version, parameters, results and included source IDs; database triggers reject updates/deletes. Reports preserve currency groups separately and do not perform FX conversion. A report is a point-in-time view of data present in MarginOS, not proof of external-system completeness or causality.
+
 ## Not yet exposed
 
-Contracts/rates CRUD, CSV import staging, Scenario Lab, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
+Contract/rate-card CRUD and PO-to-contract rate enforcement, Evidence Copilot model integration, external ERP/CRM/marketing connectors, user invitations/role administration, MFA, password reset and report file export are not yet delivered.
 
 ## Cost Intelligence
 
