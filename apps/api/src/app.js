@@ -14,6 +14,7 @@ import costRoutes from "./routes/costs.js";
 import growthRoutes from "./routes/growth.js";
 import scenarioRoutes from "./routes/scenarios.js";
 import auditRoutes from "./routes/audit.js";
+import importRoutes from "./routes/imports.js";
 import { pool } from "./db/pool.js";
 
 export const logger = pino({
@@ -53,6 +54,7 @@ export function createApp() {
   app.use("/api/v1/growth", growthRoutes);
   app.use("/api/v1/scenarios", scenarioRoutes);
   app.use("/api/v1/audit", auditRoutes);
+  app.use("/api/v1/imports", importRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
