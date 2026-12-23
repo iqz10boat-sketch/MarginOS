@@ -65,3 +65,10 @@ Scenario Lab commit `232d5a0bf159b8c63c2569d086807cca57f2e3d1` passed GitHub Act
 - Added contract CRUD/rate APIs, rate-card management UI and PO contract/rate selection.
 - Added a PostgreSQL integration test covering rate effective dates, overlap rejection, activation, PO rate mismatch rejection, invoice contract-rate mismatch evidence and tenant isolation.
 - The first run applied migration 010 but failed test module import because of escaped SQL template delimiters in the new contract route. The delimiters were corrected; verification must be based on the subsequent run.
+
+
+## Credit Notes
+
+- Migration `011_credit_notes` adds tenant-RLS credit-note headers and lines, invoice-scoped numbering, and database-enforced immutability for posted credits.
+- Integration coverage verifies source invoice setup, draft reservation, over-credit rejection, no reconciliation effect before posting, posted quantity deduction from future billed-quantity calculations, posted header/line immutability and tenant isolation.
+- Latest combined CI run required after these changes; report its final result from the actual branch-head Actions run.
