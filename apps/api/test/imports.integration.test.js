@@ -61,7 +61,7 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
     dataset:"cost.activities",fileName:"second-activities.csv",csv:[
       "sourceSystem,sourceRecordId,activityType,status,activityTimestamp,completedAt",
       "import-test,activity-2,delivery,completed,2026-12-06T09:00:00.000Z,2026-12-06T10:00:00.000Z"
-    ].join("\\n")
+    ].join("\n")
   }});
   assert.equal(secondStage.status,201,JSON.stringify(secondStage.payload));
   await assert.rejects(withTenant(owner.tenant.id, client => client.query(
