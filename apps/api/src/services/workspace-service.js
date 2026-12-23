@@ -21,9 +21,7 @@ export async function updateWorkspace(client,{tenantId,actorId,requestId,name}) 
 
 export async function listMembers(client,{tenantId}) {
   const result=await client.query(
-    \`SELECT m.user_id,u.email,u.display_name,m.role,m.status,m.created_at
-     FROM memberships m JOIN users u ON u.id=m.user_id
-     WHERE m.tenant_id=$1 ORDER BY CASE m.role WHEN 'tenant_owner' THEN 0 WHEN 'platform_admin' THEN 1 ELSE 2 END,u.email\`,
+    "SELECT m.user_id,u.email,u.display_name,m.role,m.status,m.created_at FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.tenant_id=$1 ORDER BY CASE m.role WHEN 'tenant_owner' THEN 0 WHEN 'platform_admin' THEN 1 ELSE 2 END,u.email",
     [tenantId]);
   return {items:result.rows,total:result.rowCount,
     activeCount:result.rows.filter(row=>row.status==="active").length,
@@ -44,9 +42,7 @@ export async function updateMember(client,{tenantId,actorId,requestId,userId,bod
   const nextRole=body.role??current.rows[0].role;
   const nextStatus=body.status??current.rows[0].status;
   const result=await client.query(
-    \`UPDATE memberships SET role=$3,status=$4
-     WHERE tenant_id=$1 AND user_id=$2
-     RETURNING user_id,role,status,created_at\`,
+    "UPDATE memberships SET role=$3,status=$4 WHERE tenant_id=$1 AND user_id=$2 RETURNING user_id,role,status,created_at",
     [tenantId,userId,nextRole,nextStatus]);
   await writeAudit(client,{tenantId,actorId,action:"workspace.member_updated",resourceType:"membership",resourceId:userId,requestId,
     metadata:{previousRole:current.rows[0].role,role:nextRole,previousStatus:current.rows[0].status,status:nextStatus}});
