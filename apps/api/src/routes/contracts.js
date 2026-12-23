@@ -21,7 +21,7 @@ const rateSchema=z.object({
   rateCode:z.string().trim().min(1).max(80),
   description:z.string().trim().min(1).max(240),
   unit:z.string().trim().min(1).max(40),
-  unitRate:z.string().regex(/^\\d{1,14}(\\.\\d{1,4})?$/),
+  unitRate:z.string().regex(/^\d{1,14}(\.\d{1,4})?$/),
   effectiveFrom:z.string().date(),
   effectiveTo:z.string().date().optional().nullable()
 }).strict().refine(body=>!body.effectiveTo||body.effectiveTo>=body.effectiveFrom,{message:"effectiveTo must be on or after effectiveFrom",path:["effectiveTo"]});
