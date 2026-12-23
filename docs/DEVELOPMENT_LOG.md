@@ -121,3 +121,5 @@
 - Added a Credit Notes UI for invoice/line selection, remaining quantity preview, draft creation, posting, voiding and ledger history.
 - Added PostgreSQL integration coverage for over-credit rejection, draft-vs-posted reconciliation effect, posted immutability and tenant isolation.
 - Verification pending against the latest branch head.
+
+- Added follow-on migration 012 to prevent draft content edits during posting and block late inserts/re-parenting of credit note lines.
