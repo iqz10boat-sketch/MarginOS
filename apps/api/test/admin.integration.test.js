@@ -34,14 +34,15 @@ test("Workspace Settings enforce tenant membership administration safeguards", {
   const selfChange=await call("/api/v1/admin/members/"+owner.user.id,{method:"PATCH",token:owner.accessToken,body:{role:"viewer"}});
   assert.equal(selfChange.status,400);
 
+  const memberPassword="Test-password-2026-strong";
   const second=await call("/api/v1/auth/register",{method:"POST",body:{
     organisationName:"Member's Other Workspace",email:"member-"+randomUUID()+"@example.test",
-    password:"Test-password-2026-strong"
+    password:memberPassword
   }});
   assert.equal(second.status,201);
   const member=second.payload.data;
   await withTenant(owner.tenant.id,client=>client.query(
-    "INSERT INTO memberships(tenant_id,user_id,role,status) VALUES($1,$2,'analyst','active')",
+    "INSERT INTO memberships(tenant_id,user_id,role,status,created_at) VALUES($1,$2,'analyst','active','2000-01-01T00:00:00Z')",
     [owner.tenant.id,member.user.id]
   ),owner.user.id);
 
@@ -55,11 +56,16 @@ test("Workspace Settings enforce tenant membership administration safeguards", {
   const otherTenantMembers=await call("/api/v1/admin/members",{token:member.accessToken});
   assert.equal(otherTenantMembers.status,200);
   assert.equal(otherTenantMembers.payload.data.total,1);
+  const tenantScopedLogin=await call("/api/v1/auth/login",{method:"POST",body:{
+    email:member.user.email,password:memberPassword
+  }});
+  assert.equal(tenantScopedLogin.status,200);
+  assert.equal(tenantScopedLogin.payload.data.tenant.id,owner.tenant.id);
 
   const disabled=await call("/api/v1/admin/members/"+member.user.id,{method:"PATCH",token:owner.accessToken,body:{status:"disabled"}});
   assert.equal(disabled.status,200);
   assert.equal(disabled.payload.data.status,"disabled");
-  const revoked=await call("/api/v1/admin/workspace",{token:member.accessToken});
+  const revoked=await call("/api/v1/admin/workspace",{token:tenantScopedLogin.payload.data.accessToken});
   assert.equal(revoked.status,401);
 
   const audit=await call("/api/v1/audit/events?action=workspace.member_updated",{token:owner.accessToken});
