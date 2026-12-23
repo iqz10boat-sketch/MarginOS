@@ -24,5 +24,5 @@ test("Executive Overview advertises only domains readable by the current role", 
   assert.equal(viewer.operations, true);
   assert.equal(viewer.growth, true);
   assert.equal(viewer.scenarios, true);
-  assert.deepEqual(viewer.imports, ["ops_event","cost_activity","cost_record","growth_spend"]);
+  assert.deepEqual(viewer.imports, ["ops_event","cost_activity","cost_record","growth_spend","spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]);
 });
