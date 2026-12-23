@@ -64,5 +64,6 @@
 - Kept decimal arithmetic exact in metric calculations and in the frontend contribution display.
 - Added migration 005 to enforce append-only source rows for spend, acquisitions, attributions and monthly economics; metric runs remain immutable.
 - Expanded PostgreSQL integration tests for ingestion replay/conflicts, cross-tenant isolation, pseudonym separation, list/detail APIs, invalid month values and source/snapshot mutation rejection.
-- GitHub Actions run 51270109728 passed on head ac686de5df269945b47ab4f1250ab0470745f10f: 28 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
+- GitHub Actions run 51270554977 passed on code head b6a6a32eec9a7074b9e1d7631889e8f9962dfe38: 29 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
+- Corrected the CAC denominator edge case: CAC remains unavailable when no selected-currency spend rows exist, including when only foreign-currency spend is present.
 - Documented boundaries: caller-supplied attribution weights, no clickstream inference, source acquisition deduplication remains upstream, no FX conversion and no external marketing/CRM connectors.
