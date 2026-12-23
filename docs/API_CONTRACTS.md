@@ -55,7 +55,7 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - CAC payback months = CAC divided by monthly contribution per active customer, only when contribution is positive.
 - Attribution is supplied by the caller; this slice does not collect click/touchpoint history or infer the first/last interaction. `first_touch` and `last_touch` require one campaign at weight 1; `linear` requires equal weights; `manual` accepts positive weights that total exactly 1.
 - Recorded retention is a single selected-month status ratio, not a longitudinal retention curve. Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
-- Customer source keys are SHA-256 hashed with a tenant namespace before persistence, so an identical key does not yield a cross-tenant-equal digest. This is pseudonymisation, not anonymisation or encryption; treat the digest as sensitive and send opaque source keys, never direct PII.
+- Customer source keys are HMAC-SHA-256 hashed with a tenant namespace before persistence. Set a stable, random `CUSTOMER_KEY_HASH_SECRET` (at least 32 characters); the API falls back to `JWT_ACCESS_SECRET` only when this dedicated secret is not configured. This is pseudonymisation, not anonymisation or encryption; treat the digest as sensitive and send opaque source keys, never direct PII. Secret rotation requires a planned rehash if stable customer-key matching is later used.
 - Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
 ## Not yet exposed
