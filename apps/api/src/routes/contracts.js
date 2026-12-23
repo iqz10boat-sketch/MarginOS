@@ -32,10 +32,10 @@ router.get("/",requirePermission("spend.read"),asyncRoute(async(req,res)=>{
  const result=await withTenant(req.auth.tenantId,async client=>{
   const count=await client.query("SELECT count(*)::int AS total FROM vendor_contracts");
   const rows=await client.query(
-   \`SELECT c.id,c.vendor_id,v.name AS vendor_name,c.contract_number,c.valid_from,c.valid_to,c.currency,c.status,c.created_at,
+   `SELECT c.id,c.vendor_id,v.name AS vendor_name,c.contract_number,c.valid_from,c.valid_to,c.currency,c.status,c.created_at,
       (SELECT count(*)::int FROM contract_rates r WHERE r.tenant_id=c.tenant_id AND r.contract_id=c.id) AS rate_count
     FROM vendor_contracts c JOIN vendors v ON v.tenant_id=c.tenant_id AND v.id=c.vendor_id
-    ORDER BY c.created_at DESC LIMIT $1 OFFSET $2\`,[limit,offset]);
+    ORDER BY c.created_at DESC LIMIT $1 OFFSET $2`,[limit,offset]);
   return {items:rows.rows,total:count.rows[0].total};
  },req.auth.userId);
  ok(res,{...result,page,limit,pages:Math.ceil(result.total/limit)});
@@ -86,9 +86,9 @@ router.post("/:contractId/rates",requirePermission("spend.write"),asyncRoute(asy
   if(contract.rows[0].status!=="draft")throw conflict("Rates can only be added while a contract is in draft");
   if(body.effectiveFrom<contract.rows[0].valid_from||(contract.rows[0].valid_to&&(!body.effectiveTo||body.effectiveTo>contract.rows[0].valid_to)))throw badRequest("Rate effective dates must be within the contract validity period");
   const overlap=await client.query(
-   \`SELECT id FROM contract_rates WHERE tenant_id=$1 AND contract_id=$2 AND rate_code=$3
+   `SELECT id FROM contract_rates WHERE tenant_id=$1 AND contract_id=$2 AND rate_code=$3
     AND daterange(effective_from,COALESCE(effective_to,'infinity'::date),'[]')
-      && daterange($4::date,COALESCE($5::date,'infinity'::date),'[]') LIMIT 1\`,
+      && daterange($4::date,COALESCE($5::date,'infinity'::date),'[]') LIMIT 1`,
    [req.auth.tenantId,id.data,body.rateCode,body.effectiveFrom,body.effectiveTo??null]);
   if(overlap.rowCount)throw conflict("Rate code has an overlapping effective period");
   let inserted;
