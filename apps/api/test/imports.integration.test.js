@@ -31,7 +31,7 @@ test("Data Imports stages previews and atomically commits domain records with te
   const other = await register("other");
   const capabilities = await call("/api/v1/imports/capabilities", { token: owner.accessToken });
   assert.equal(capabilities.status, 200);
-  assert.equal(capabilities.payload.data.templates.length, 4);
+  assert.equal(capabilities.payload.data.templates.length, 8);
   assert.ok(capabilities.payload.data.templates.every(item => item.canRead && item.canImport));
 
   const badCsv =

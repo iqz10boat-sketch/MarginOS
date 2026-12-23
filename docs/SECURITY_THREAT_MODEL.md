@@ -38,7 +38,7 @@ MarginOS may contain commercially sensitive vendor, contract, invoice, operation
 
 - Verify database roles and grants on every deployment. Do not run the API with a superuser, table owner or BYPASSRLS role. Keep migration credentials out of the API runtime in production.
 - Add password reset, invitation/role-management, MFA or enterprise SSO flows only with secure token and notification designs.
-- M11 PostgreSQL-backed regression checks for runtime-role superuser/BYPASSRLS flags, forced RLS on all 30 tenant-owned tables, cross-tenant read/write attempts, pooled-connection context reset, live membership role/status revalidation, CSRF/Origin rejection and concurrent refresh-token reuse passed Actions run 51329582575 (49 tests, 0 failures/skips).
+- M11 PostgreSQL-backed regression checks for runtime-role superuser/BYPASSRLS flags, forced RLS on all 31 tenant-owned tables including append-only SpendGuard source mappings, cross-tenant read/write attempts, pooled-connection context reset, live membership role/status revalidation, CSRF/Origin rejection and concurrent refresh-token reuse passed Actions run 51340257409 (54 tests, 0 failures/skips; migrations 001–008).
 - The remaining audit gap is a complete resource-by-resource matrix for read/write/update/delete/export, broader role combinations, and revocation/race cases for every mutating workflow.
 - Add security headers/CSP review against the built frontend, dependency/secret scanning and a production proxy/TLS deployment guide.
 - Add file scanning, content-type allowlists, size limits, signed URLs and tenant-scoped object keys before imports or attachments ship.

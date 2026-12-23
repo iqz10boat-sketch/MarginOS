@@ -16,6 +16,8 @@ import scenarioRoutes from "./routes/scenarios.js";
 import copilotRoutes from "./routes/copilot.js";
 import importRoutes from "./routes/imports.js";
 import overviewRoutes from "./routes/overview.js";
+import reportsRoutes from "./routes/reports.js";
+import auditRoutes from "./routes/audit.js";
 import { pool } from "./db/pool.js";
 
 export const logger = pino({
@@ -57,6 +59,8 @@ export function createApp() {
   app.use("/api/v1/copilot", copilotRoutes);
   app.use("/api/v1/imports", importRoutes);
   app.use("/api/v1/overview", overviewRoutes);
+  app.use("/api/v1/reports", reportsRoutes);
+  app.use("/api/v1/audit", auditRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

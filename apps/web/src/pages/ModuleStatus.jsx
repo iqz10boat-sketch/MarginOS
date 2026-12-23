@@ -8,8 +8,8 @@ const roadmap = [
   { name: "Scenario Lab", path: "/scenario-lab", status: "AVAILABLE", description: "Reproducible what-if simulations from immutable GrowthPayback and Cost Intelligence baselines." },
   { name: "Evidence Copilot", path: "/copilot", status: "AVAILABLE", description: "Role-gated, read-only evidence queries with traceable source records and explicit calculation boundaries." },
   { name: "Data Imports", path: "/imports", status: "AVAILABLE", description: "Staged CSV validation, row-level error preview and atomic ingestion through existing domain services." },
-  { name: "Reports", path: "/reports", status: "PLANNED", description: "Governed exports and reproducible management reporting." },
-  { name: "Audit Log", path: "/audit", status: "PLANNED", description: "Searchable audit history and governance review." },
+  { name: "Reports", path: "/reports", status: "AVAILABLE", description: "SpendGuard review register, detected exposure by currency, reconciliation coverage and CSV export." },
+  { name: "Audit Log", path: "/audit", status: "AVAILABLE", description: "Role-protected, read-only, searchable append-only business action history." },
   { name: "Workspace Administration", path: "/settings", status: "PLANNED", description: "Membership, invitations, access policy and workspace controls." }
 ];
 

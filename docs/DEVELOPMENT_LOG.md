@@ -106,3 +106,15 @@
 - Added API tests for missing/malformed tokens, live membership role/status changes taking effect without trusting stale JWT permissions, and refresh CSRF/Origin rejection.
 - Added a concurrent refresh-token replay test to verify reuse revokes the token family, including the token created by the winning rotation.
 - GitHub Actions run 51329582575 passed on feature head `d2b5a84d6fe17081539928b7905059e296489005`: 49 tests, 0 failures/skips; migrations 001–007, static checks and the production build passed. This is regression coverage, not a penetration test or production security certification.
+
+
+## 2026-12-23 — SpendGuard shadow-mode MVP increment
+
+- Extended Data Imports from four to eight registered source types with SpendGuard vendor, purchase order, goods receipt and invoice imports.
+- Added tenant-scoped source ID mappings with payload-hash conflict handling and database-enforced append-only mutation guards; added stable PO source line IDs and invoice-vs-PO currency matching.
+- Added downloadable example CSVs and a UI dependency-order hint (vendor → PO → GRN → invoice).
+- Added tenant-scoped SpendGuard reporting with counts, a paginated exception register and detected exposure grouped by currency; added a permission-gated, read-only audit browser.
+- Replaced the SpendGuard-only demo seeder with a synthetic two-case flow: one matched control invoice and one invoice requiring human review.
+- Added a customer-facing paid-pilot brief, outreach email draft, pilot scorecard and runbook.
+- GitHub Actions run 51340257409 passed on feature head d24bcdf7ba39b651930787ca4ae4779e164e35df: 54 tests, 0 failures/skips; migrations 001–008, API checks and production build passed. The Vite large-chunk warning remains.
+- Local Docker execution, deployment, independent security review, retention/deletion controls and customer validation remain pending. No Rentomojo data or integration was used.

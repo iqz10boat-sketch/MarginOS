@@ -2,6 +2,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.js";
 const dateTime=v=>v?new Date(v).toLocaleString():"—";
 const label=s=>({ready:"READY TO COMMIT",needs_review:"NEEDS REVIEW",committed:"COMMITTED",valid:"VALID",invalid:"INVALID"}[s]||String(s||"UNKNOWN").toUpperCase());
+function downloadTemplate(template){
+ if(!template?.exampleCsv)return;
+ const blob=new Blob([template.exampleCsv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const anchor=document.createElement("a");
+ anchor.href=url;
+ anchor.download="marginos-"+template.id+"-template.csv";
+ document.body.appendChild(anchor);
+ anchor.click();
+ anchor.remove();
+ URL.revokeObjectURL(url);
+}
 function Chip({status}){return <span className={"status-chip "+(status==="committed"?"active":status==="ready"||status==="valid"?"neutral":"planned")}>{label(status)}</span>}
 function BatchStats({batch}){return <div className="import-batch-stats">{[["Total rows",batch.rowCount],["Valid rows",batch.validRowCount],["Invalid rows",batch.invalidRowCount],["Committed",batch.committedRowCount],["Existing duplicates",batch.duplicateRowCount]].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>}
 function Details({batch,onCommit,committing,canImport,onRefresh}){
@@ -73,9 +85,10 @@ export default function DataImports(){
     {writable.length?<form className="import-upload-form" onSubmit={stage}>
      <label>Source type<select value={sourceType} onChange={e=>setSourceType(e.target.value)}>{writable.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
      {template&&<div className="import-template-description">{template.description}</div>}
+     {sourceType.startsWith("spend_")&&<div className="import-sequence-note"><strong>Import dependency order</strong><span>Vendor → Purchase Order → Goods Receipt → Supplier Invoice. Commit each earlier batch before staging the next file. Invoice reconciliation is a separate action after all source records are committed.</span></div>}
      <label className="import-file-picker">CSV file<input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
      {file&&<div className="import-selected-file"><strong>{file.name}</strong><span>{(file.size/1024).toFixed(1)} KB</span></div>}
-     <div className="import-column-contract"><strong>Required columns</strong><p>{template?.requiredColumns.join(", ")}</p><strong>Optional columns</strong><p>{template?.optionalColumns.length?template.optionalColumns.join(", "):"None"}</p></div>
+     <div className="import-column-contract"><strong>Required columns</strong><p>{template?.requiredColumns.join(", ")}</p><strong>Optional columns</strong><p>{template?.optionalColumns.length?template.optionalColumns.join(", "):"None"}</p>{template?.exampleCsv&&<button className="button button-secondary button-small" type="button" onClick={()=>downloadTemplate(template)}>Download example CSV</button>}</div>
      <button className="button button-primary" type="submit" disabled={!file||staging||!canStage}>{staging?"Staging and validating…":"Stage and validate CSV"}</button>
     </form>:<div className="import-readonly-note">Your workspace role can inspect batches for its readable domains, but cannot stage or commit these source types.</div>}
     <div className="import-source-types"><div className="eyebrow">SUPPORTED CSV TYPES</div>{templates.filter(x=>x.canRead||x.canImport).map(x=><div className="import-source-item" key={x.id}><span className="import-source-dot"/><div><strong>{x.title}</strong><small>{x.id} · {x.canImport?"Import enabled":"Read-only"}</small></div></div>)}</div>

@@ -11,6 +11,8 @@ import Copilot from "./pages/Copilot.jsx";
 import DataImports from "./pages/DataImports.jsx";
 import ExecutiveOverview from "./pages/ExecutiveOverview.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
+import Reports from "./pages/Reports.jsx";
+import AuditLog from "./pages/AuditLog.jsx";
 
 function Protected({ children }) {
   const { session, ready } = useAuth();
@@ -31,8 +33,8 @@ export default function App() {
       <Route path="scenario-lab" element={<ScenarioLab />} />
       <Route path="copilot" element={<Copilot />} />
       <Route path="imports" element={<DataImports />} />
-      <Route path="reports" element={<ModuleStatus title="Reports" />} />
-      <Route path="audit" element={<ModuleStatus title="Audit Log" />} />
+      <Route path="reports" element={<Reports />} />
+      <Route path="audit" element={<AuditLog />} />
       <Route path="settings" element={<ModuleStatus title="Settings" />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />

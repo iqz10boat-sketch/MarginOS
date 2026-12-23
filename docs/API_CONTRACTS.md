@@ -159,3 +159,20 @@ Contracts/rates CRUD, CSV import staging, Evidence Copilot, report generation, a
 - Shared cost pools must declare the supported allocation basis `completed_activities`.
 - Exact currency matches only. Other currencies are counted as excluded; no FX conversion occurs.
 - Metric runs store formula version, dimensions and source record IDs in an immutable snapshot.
+
+## SpendGuard shadow-mode source imports (migration 008)
+
+The Data Imports registry includes four linked SpendGuard types in addition to the existing OpsRadar, Cost Intelligence and GrowthPayback types:
+
+- `spend_vendor`: `sourceSystem`, `sourceRecordId`, vendor master data.
+- `spend_purchase_order`: references `vendorSourceRecordId`; a JSON `linesJson` cell contains stable `lineId`, description, quantity and unit price.
+- `spend_goods_receipt`: references `purchaseOrderSourceRecordId`; its `linesJson` uses the PO's `sourceLineId` with accepted and rejected quantities.
+- `spend_invoice`: references the imported vendor and PO source IDs and PO line IDs. Header subtotal, tax and total are checked against invoice line values before staging.
+
+Source system and source record identifiers must remain stable across exports. An identical replay is idempotent; a changed payload returns a conflict rather than overwriting history. Stage and inspect each file; commit batches in dependency order; reconcile invoices as a separate human-triggered step. No invoice decision or payment state is changed.
+
+## SpendGuard reporting and audit
+
+- `GET /reports/spendguard` (`spend.read`) returns tenant-scoped record/reconciliation/review counts, detected exposure grouped by currency and a paginated invoice exception register.
+- Optional `from` and `to` ISO dates are used for source counts and reconciliation findings as documented in the response.
+- `GET /audit` (`audit.read`) returns a paginated, read-only audit history. Optional filters: `from`, `to` timestamps, `actorId`, `action` and `resourceType`.

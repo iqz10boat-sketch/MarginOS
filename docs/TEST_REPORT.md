@@ -88,3 +88,16 @@ The first adversarial regression slice passed GitHub Actions run [51329582575](h
 - API static checks and the React/Vite production build passed. Vite continues to warn that a minified JS chunk exceeds 500 kB.
 
 This is regression coverage, not an independent penetration test or security certification. The full endpoint/object authorization matrix, browser E2E, CSP deployment review, shared multi-instance rate limiting, dependency/secret scanning, fuzzing, load and failover testing remain outstanding.
+
+
+## SpendGuard finance source imports, reporting and audit
+
+The MVP branch adds four linked SpendGuard CSV source types to Data Imports: vendors, purchase orders, goods receipts and supplier invoices. Stable source IDs connect imported vendor/PO/receipt/invoice records; PO line IDs are carried into receipt and invoice rows. A source mapping is tenant-scoped, payload-hashed and append-only. A changed payload on a previously used source ID is rejected rather than silently overwriting the source history.
+
+- Unit coverage verifies nested JSON line parsing, line ID uniqueness, invoice line/header arithmetic, currency code checks and downloadable example CSV templates.
+- PostgreSQL integration imports a vendor, PO, GRN and invoice in dependency order, then runs reconciliation and checks rate and accepted-quantity discrepancy findings. The test also rejects mutation/deletion of the source mapping rows.
+- A second PostgreSQL integration test verifies the SpendGuard report totals/exposure, audit event filtering, tenant isolation and role denial for viewers.
+- The combined feature branch passed GitHub Actions run [51340257409](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51340257409): 54 tests passed, 0 failed, 0 skipped; migrations 001–008, API static checks and React production build passed.
+- The synthetic demo seeder creates a matched control invoice and an exception case through the staged imports workflow. CI syntax-checks the seeder; it has not yet been executed against a local Docker stack.
+
+The build still warns about a minified JavaScript bundle chunk larger than 500 kB. No production deployment, customer data processing, business savings, fraud detection or paid customer validation is claimed.

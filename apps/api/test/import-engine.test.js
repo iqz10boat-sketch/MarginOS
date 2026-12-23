@@ -66,5 +66,34 @@ test("Import source permissions match existing domain write access", () => {
   assert.equal(hasPermission("operations_manager", "growth.write"), false);
   assert.equal(hasPermission("finance_admin", "growth.write"), true);
   assert.equal(hasPermission("viewer", "cost.write"), false);
-  assert.equal(Object.keys(IMPORT_TEMPLATES).length, 4);
+  assert.equal(Object.keys(IMPORT_TEMPLATES).length, 8);
+});
+
+test("SpendGuard CSV templates validate linked source-line references and invoice arithmetic",()=>{
+  const po=validateImportCsv("spend_purchase_order",
+    "sourceSystem,sourceRecordId,vendorSourceRecordId,poNumber,orderDate,currency,linesJson\n"+
+    'erp,po-1,vendor-1,PO-100,2026-12-01,INR,"[{""lineId"":""line-1"",""description"":""Cleaning service"",""quantity"":""10"",""unitPrice"":""100.00""}]"\n');
+  assert.equal(po.validRowCount,1);
+  assert.equal(po.rows[0].normalized.lines[0].lineId,"line-1");
+  const invalid=validateImportCsv("spend_invoice",
+    "sourceSystem,sourceRecordId,vendorSourceRecordId,purchaseOrderSourceRecordId,invoiceNumber,invoiceDate,currency,subtotal,taxTotal,additionalCharges,totalAmount,linesJson\n"+
+    'erp,inv-1,vendor-1,po-1,INV-100,2026-12-02,INR,999.00,0.00,0.00,999.00,"[{""sourceLineId"":""line-1"",""description"":""Cleaning service"",""quantity"":""10"",""unitPrice"":""100.00"",""taxAmount"":""0.00""}]"\n');
+  assert.equal(invalid.invalidRowCount,1);
+  assert.ok(invalid.rows[0].errors.some(error=>error.field==="subtotal"));
+});
+test("SpendGuard import sources inherit spend permissions",()=>{
+  assert.equal(hasPermission("finance_admin","spend.write"),true);
+  assert.equal(hasPermission("finance_reviewer","spend.write"),false);
+  assert.equal(hasPermission("tenant_owner","spend.write"),true);
+  assert.equal(hasPermission("viewer","spend.write"),false);
+});
+
+test("SpendGuard downloadable example CSV files are valid and ready to stage",()=>{
+  for(const sourceType of ["spend_vendor","spend_purchase_order","spend_goods_receipt","spend_invoice"]){
+    const template=IMPORT_TEMPLATES[sourceType];
+    assert.ok(template.exampleCsv,sourceType+" must provide an example CSV");
+    const parsed=validateImportCsv(sourceType,template.exampleCsv);
+    assert.equal(parsed.status,"ready",JSON.stringify(parsed.rows));
+    assert.equal(parsed.validRowCount,1);
+  }
 });

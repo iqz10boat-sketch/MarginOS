@@ -354,3 +354,32 @@
 .overview-loading{padding:40px;text-align:center;color:#8da3b6;font-size:10px}
 @media(max-width:1050px){.overview-panels{grid-template-columns:1fr}.overview-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.overview-hero-live{min-height:210px}.overview-section-heading{align-items:flex-start;flex-direction:column}.overview-section-heading .button{width:100%}.overview-inline-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-severity-list{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-snapshot{grid-template-columns:1fr}.overview-snapshot>div:last-child{text-align:left}.overview-currency-list>div{grid-template-columns:38px minmax(0,1fr)}.overview-currency-list small{grid-column:2}.overview-record{grid-template-columns:8px minmax(0,1fr)}.overview-record>b,.overview-record>a,.overview-record>.status-chip{grid-column:2;justify-self:start}.overview-stat-grid{gap:8px}.overview-stat{padding:12px}}
+
+/* Pilot reporting and audit */
+.report-filter-panel{padding:14px 16px;margin-bottom:14px}
+.report-filters{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.report-filters label{display:grid;gap:5px;color:#aebfd0;font-size:9px;min-width:150px}
+.report-filters input{background:#0c1929;border:1px solid #2b4056;border-radius:7px;color:#dce7f1;padding:8px 10px;font:inherit;font-size:10px}
+.report-filter-note{font-size:8px;color:#8097aa;margin-top:9px}
+.report-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.report-kpi{padding:14px;display:grid;gap:7px}
+.report-kpi small{font-size:8px;color:#8499ad}
+.report-kpi strong{font-size:21px;color:#e0eaf2;font-variant-numeric:tabular-nums}
+.report-exposure-panel{margin-bottom:14px}
+.report-subtitle{display:block;margin-top:5px;color:#8096a9;font-size:8px;font-weight:400}
+.report-currency-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
+.report-currency-card{padding:12px;border:1px solid #2a4257;border-radius:8px;background:#102033;display:grid;gap:7px}
+.report-currency-card small{font-size:8px;color:#8da4b8}
+.report-currency-card strong{font-size:19px;color:#b8e2d8;font-variant-numeric:tabular-nums}
+.report-currency-card span{font-size:8px;color:#8298aa;line-height:1.5}
+.report-disclaimer{margin-top:14px;padding:13px 15px;border:1px solid #3a4b5d;border-radius:8px;background:#111e2e}
+.report-disclaimer strong{font-size:10px;color:#cfdae5}
+.report-disclaimer p{font-size:8px;line-height:1.65;color:#8da2b4;margin:5px 0 0}
+.report-pagination{display:flex;gap:7px}
+.audit-metadata{white-space:pre-wrap;overflow-wrap:anywhere;max-width:360px;max-height:220px;overflow:auto;font-size:8px;color:#a9bed0;background:#0b1726;border:1px solid #2b4056;border-radius:6px;padding:8px;margin:7px 0}
+@media(max-width:1000px){.report-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-currency-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.report-kpi-grid{grid-template-columns:1fr 1fr}.report-currency-grid{grid-template-columns:1fr}.report-filters{align-items:stretch;flex-direction:column}.report-filters label{width:100%}.report-filters .button{width:100%}}
+
+.import-sequence-note{display:grid;gap:5px;padding:10px 12px;border:1px solid #3c5a67;background:#102a36;border-radius:7px}
+.import-sequence-note strong{font-size:9px;color:#b9ded9}
+.import-sequence-note span{font-size:8px;line-height:1.55;color:#91afb9}

@@ -12,9 +12,9 @@
 | M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
 | M8 | Scenario Lab | Versioned assumptions, deterministic API/UI comparisons, immutable runs and source lineage | First API/UI vertical slice CI-verified in run 51314209764 (34 tests, 0 failures/skips); enhancements remain |
 | M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | First registered-query API/UI slice CI-verified in run 51316660023 (38 tests, 0 failures/skips); no model adapter |
-| M10 | Imports, Executive Overview and complete web workflows | Staging, mapping, validation, atomic commit, role-filtered cross-domain overview | Complete first slices: Data Imports run 51320006549 (45 tests) and Executive Overview run 51321848124 (47 tests); latest main run 51322122352 passed 47 tests |
-| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Initial regression slice CI-verified in run 51329582575 (49 tests, 0 failures/skips); broader endpoint, E2E, dependency and performance audit remains |
-| M12 | Demonstration/pilot preparation | Synthetic connected dataset, walkthrough and pilot evidence | Not started |
+| M10 | Imports, Executive Overview and complete web workflows | Staging, mapping, validation, atomic commit, role-filtered cross-domain overview | First four-source import slice run 51320006549 and Executive Overview run 51321848124; the MVP branch adds SpendGuard finance imports, Reports and Audit Log (run 51340257409: 54 tests, 0 failures/skips) |
+| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Initial regression coverage passed as part of run 51340257409 (54 tests, 0 failures/skips): 31 tenant-owned tables have forced RLS checks; broader endpoint, E2E, dependency and performance audit remains |
+| M12 | Demonstration/pilot preparation | Synthetic connected dataset, walkthrough and pilot evidence | Two-case synthetic SpendGuard seeder, downloadable CSV templates, paid-pilot brief and outreach draft are prepared on the MVP branch. Local Docker execution, deployment, privacy/retention gates and customer validation remain pending. |
 
 ## Engineering order
 

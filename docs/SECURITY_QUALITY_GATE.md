@@ -1,6 +1,6 @@
 # M11 Security and Quality Gate
 
-**Status:** First adversarial regression slice CI-verified in run [51329582575](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51329582575): 49 tests passed, 0 failed, 0 skipped. Migrations 001–007, static checks and the production web build passed.  
+**Status:** First adversarial regression slice CI-verified in run [51340257409](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51340257409): 54 tests passed, 0 failed, 0 skipped. Migrations 001–008, static checks and the production web build passed.  
 **Scope:** Repository-level engineering checks against the current PostgreSQL/Express application. This is not an independent penetration test, compliance assessment or security certification.
 
 ## Regression coverage added
@@ -9,7 +9,7 @@
 |---|---|---|
 | PostgreSQL runtime role | Inspect `current_user` in the API connection and its role attributes | Runtime role is not superuser and has no BYPASSRLS |
 | Table ownership | Compare tenant table owners with the API runtime role | Runtime role does not own protected tables |
-| Forced RLS | Inspect `pg_class.relrowsecurity` and `relforcerowsecurity` for every tenant-owned table from migrations 001–007 | Every protected table has RLS enabled and forced |
+| Forced RLS | Inspect `pg_class.relrowsecurity` and `relforcerowsecurity` for every tenant-owned table from migrations 001–008 | Every protected table has RLS enabled and forced |
 | Cross-tenant read | Tenant A transaction queries an explicit Tenant B vendor ID | Zero visible rows |
 | Cross-tenant write | Tenant A transaction attempts to insert a row carrying Tenant B's tenant ID | PostgreSQL rejects the write through RLS |
 | Pooled connection reuse | Reuse one physical connection across A-scoped, unscoped and B-scoped transactions | A's context is cleared at commit; unscoped sees no rows; B sees only B rows |
@@ -25,7 +25,7 @@ The process-local login rate limiter is not a shared multi-instance control. Fil
 
 ## Verification evidence
 
-The exact feature head tested was `d2b5a84d6fe17081539928b7905059e296489005`. The production build also emitted the existing warning that a minified JavaScript chunk exceeds 500 kB; code splitting remains a performance follow-up.
+The exact feature head tested was `d24bcdf7ba39b651930787ca4ae4779e164e35df`. The production build also emitted the existing warning that a minified JavaScript chunk exceeds 500 kB; code splitting remains a performance follow-up.
 
 ## Merge gate
 
