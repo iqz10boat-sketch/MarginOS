@@ -41,3 +41,7 @@ Versioned REST routes are under /api/v1. Success responses use { data, requestId
 ## Deliberate exclusions in this increment
 
 No microservices, event bus, arbitrary SQL assistant, automatic invoice decisions, production secrets, customer-specific connector, or real Rentomojo data are included. Domain event outbox/inbox and imports remain future work.
+
+## Evidence Copilot query boundary
+
+Evidence Copilot uses a fixed registry of tenant-scoped, parameterized read queries. Deterministic intent routing selects only a registered query; natural-language text is never interpolated into SQL and ambiguous requests are rejected. The server checks the current role's underlying domain read permission for each query. A workspace overview executes only the registered reads available to that role. Source rows remain unchanged; an append-only audit event stores the selected query intent and counts, not the raw question. An LLM adapter is deliberately not connected in this increment.

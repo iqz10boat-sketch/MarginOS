@@ -6,7 +6,7 @@ const roadmap = [
   { name: "OpsRadar", path: "/opsradar", status: "AVAILABLE", description: "Normalized operational events, deterministic exception correlation and human review." },
   { name: "GrowthPayback", path: "/growth-payback", status: "AVAILABLE", description: "Campaign spend, attributed acquisitions, observed contribution and CAC/payback snapshots." },
   { name: "Scenario Lab", path: "/scenario-lab", status: "AVAILABLE", description: "Reproducible what-if simulations from immutable GrowthPayback and Cost Intelligence baselines." },
-  { name: "Evidence Copilot", path: "/copilot", status: "PLANNED", description: "Controlled natural-language analysis over authorised, evidence-linked queries." },
+  { name: "Evidence Copilot", path: "/copilot", status: "AVAILABLE", description: "Role-gated, read-only evidence queries with traceable source records and explicit calculation boundaries." },
   { name: "Data Imports", path: "/imports", status: "PLANNED", description: "Staged source-file ingestion, validation, mapping and reviewable commit." },
   { name: "Reports", path: "/reports", status: "PLANNED", description: "Governed exports and reproducible management reporting." },
   { name: "Audit Log", path: "/audit", status: "PLANNED", description: "Searchable audit history and governance review." },

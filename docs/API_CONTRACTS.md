@@ -78,6 +78,24 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Growth and cost projections retain their own baseline currencies. No FX conversion is performed.
 - Scenario Lab does not infer causality, forecast future outcomes, optimise actions or approve financial decisions.
 
+## Evidence Copilot
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /copilot/capabilities | Authenticated; capabilities filtered by domain read permission | List registered evidence-query templates available to the current role |
+| POST | /copilot/ask | Authenticated; underlying domain read permission enforced per intent | Run a fixed, tenant-scoped evidence query and return source references |
+
+### Evidence Copilot semantics
+
+- The request body accepts a single bounded `question` string (4–500 characters). Deterministic keyword routing maps it to one of five registered templates or a workspace overview.
+- Supported evidence domains are open invoice reconciliation exceptions (`spend.read`), open operational exceptions (`ops.read`), saved Cost Intelligence metric runs (`cost.read`), saved GrowthPayback metric runs (`growth.read`) and immutable Scenario Lab runs (`scenario.read`).
+- The overview executes only registered templates allowed by the current role. Each single-domain query checks its underlying domain permission again on the server.
+- SQL is fixed in the service registry and parameterized with the authenticated tenant ID. User text is never interpolated into SQL, treated as SQL, or used as a database filter.
+- Queries read existing records; an append-only audit event records selected intent, question length, result count and source domains. The raw question is not written to the audit log.
+- Responses include the query method, result summaries, source record identifiers, timestamps and links to their owning MarginOS modules. Source rows are not modified.
+- No LLM/provider is connected in this release. It does not generate financial arithmetic, predictions, causal findings or approvals. Ambiguous/unregistered questions are rejected with supported examples.
+- Results reflect only data already present in the tenant workspace. No production source connectors, FX conversion or cross-currency aggregation are included.
+
 ## Not yet exposed
 
 Contracts/rates CRUD, CSV import staging, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
