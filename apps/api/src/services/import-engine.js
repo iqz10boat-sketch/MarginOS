@@ -176,7 +176,7 @@ const templates = {
       name: requiredText(160), taxId: optionalText(40),
       defaultCurrency: currency, email: z.string().email().max(254).optional().nullable()
     }).strict(),
-    toBody: row => row, idempotencyField: "sourceRecordId"
+    toBody: row => row, idempotencyField: "sourceRecordId",
     exampleCsv: "sourceSystem,sourceRecordId,name,taxId,defaultCurrency,email\nyour_erp,vendor-001,Example Maintenance Services,GSTIN-EXAMPLE-001,INR,accounts@example.test\n",
   },
   spend_purchase_order: {
@@ -192,7 +192,7 @@ const templates = {
       vendorSourceRecordId: requiredText(160), poNumber: requiredText(80),
       orderDate: date, currency, lines: poLinesSchema
     }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
-    idempotencyField: "sourceRecordId"
+    idempotencyField: "sourceRecordId",
     exampleCsv: "sourceSystem,sourceRecordId,vendorSourceRecordId,poNumber,orderDate,currency,linesJson\nyour_erp,po-001,vendor-001,PO-EXAMPLE-001,2026-12-01,INR,\"[{\"\"lineId\"\":\"\"line-001\"\",\"\"description\"\":\"\"Maintenance service\"\",\"\"quantity\"\":\"\"10\"\",\"\"unitPrice\"\":\"\"100.00\"\"}]\"\n",
   },
   spend_goods_receipt: {
@@ -208,7 +208,7 @@ const templates = {
       purchaseOrderSourceRecordId: requiredText(160), receiptNumber: requiredText(80),
       receivedAt: datetime, lines: receiptLinesSchema
     }).strict().superRefine((value,ctx)=>uniqueLineIds(value.lines,ctx)),
-    idempotencyField: "sourceRecordId"
+    idempotencyField: "sourceRecordId",
     exampleCsv: "sourceSystem,sourceRecordId,purchaseOrderSourceRecordId,receiptNumber,receivedAt,linesJson\nyour_erp,grn-001,po-001,GRN-EXAMPLE-001,2026-12-02T10:00:00Z,\"[{\"\"sourceLineId\"\":\"\"line-001\"\",\"\"acceptedQuantity\"\":\"\"8\"\",\"\"rejectedQuantity\"\":\"\"1\"\"}]\"\n",
   },
   spend_invoice: {
