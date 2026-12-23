@@ -11,8 +11,8 @@
 | M6 | OpsRadar | Event ingestion, deduplication, correlation, SLA exceptions | First slice CI-verified |
 | M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
 | M8 | Scenario Lab | Versioned assumptions and deterministic scenario comparison | First GrowthPayback + Cost Intelligence API/UI slice CI-verified; extended planning remains |
-| M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | Not started |
-| M10 | Imports and complete web workflows | Staging, mapping, validation, atomic commit and drill-downs | Not started |
+| M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | Not started; Report snapshots are separate from Copilot |
+| M10 | Imports and complete web workflows | Staging, schema validation, row preview, atomic commit and history | First CSV API/UI slice for cost activities/records, growth spend and ops events implemented; provider connectors and arbitrary field mapping remain out of scope |
 | M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Partial: tenant-scoped Audit Log UI/API; broader independent review and E2E remain |
 | M12 | Demonstration/pilot preparation | Synthetic connected dataset, walkthrough and pilot evidence | Not started |
 
