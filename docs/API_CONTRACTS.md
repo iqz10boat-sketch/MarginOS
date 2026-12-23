@@ -57,7 +57,7 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Recorded retention is a single selected-month status ratio, not a longitudinal retention curve. Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
 - Customer source keys are HMAC-SHA-256 hashed with a tenant namespace before persistence. Set a stable, random `CUSTOMER_KEY_HASH_SECRET` (at least 32 characters). Development/test environments may fall back to `JWT_ACCESS_SECRET`; production refuses to start without the dedicated secret. This is pseudonymisation, not anonymisation or encryption; treat the digest as sensitive and send opaque source keys, never direct PII. Secret rotation requires a planned rehash if stable customer-key matching is later used.
 - Each acquisition row represents one acquisition/cohort event. This slice does not deduplicate different source record IDs by customer-key hash; the upstream source must prevent duplicate new-customer events before ingestion if CAC should represent distinct newly acquired customers.
-- Metric runs are immutable and preserve included/excluded source IDs as lineage.
+- Spend, acquisition, attribution and monthly-economics source rows reject direct database updates/deletes; corrections must be represented by a governed compensating/re-import process. Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
 ## Not yet exposed
 
