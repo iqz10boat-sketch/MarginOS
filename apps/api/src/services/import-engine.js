@@ -16,9 +16,9 @@ const schemas = {
     schema: z.object({
       sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
       activityType:z.enum(activityTypes),status:z.enum(["completed","failed","cancelled","in_progress"]),
-      activityTimestamp:z.string().datetime({offset:true}),completedAt:z.string().datetime({offset:true}).nullable(),
-      city:z.string().trim().max(120).nullable(),warehouse:z.string().trim().max(120).nullable(),
-      productCategory:z.string().trim().max(120).nullable(),vendorId:z.string().uuid().nullable()
+      activityTimestamp:z.string().datetime({offset:true}),completedAt:z.string().datetime({offset:true}).nullable().optional(),
+      city:z.string().trim().max(120).nullable().optional().optional(),warehouse:z.string().trim().max(120).nullable().optional(),
+      productCategory:z.string().trim().max(120).nullable().optional(),vendorId:z.string().uuid().nullable().optional()
     }).strict()
   },
   "cost.records": {
@@ -26,10 +26,10 @@ const schemas = {
     required: ["sourceSystem","sourceRecordId","occurredOn","category","amount","currency","costScope","activityType"],
     schema: z.object({
       sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
-      occurredOn:date,category:z.string().trim().min(1).max(100),description:z.string().trim().max(240).nullable(),
+      occurredOn:date,category:z.string().trim().min(1).max(100),description:z.string().trim().max(240).nullable().optional(),
       amount,currency,costScope:z.enum(["direct","shared"]),activityType:z.enum(activityTypes),
-      activityId:z.string().uuid().nullable(),allocationBasis:z.enum(["completed_activities"]).nullable(),
-      city:z.string().trim().max(120).nullable(),warehouse:z.string().trim().max(120).nullable(),vendorId:z.string().uuid().nullable()
+      activityId:z.string().uuid().nullable().optional(),allocationBasis:z.enum(["completed_activities"]).nullable().optional(),
+      city:z.string().trim().max(120).nullable().optional(),warehouse:z.string().trim().max(120).nullable().optional(),vendorId:z.string().uuid().nullable().optional()
     }).strict()
   },
   "growth.spend": {
@@ -48,7 +48,7 @@ const schemas = {
       entityType:z.enum(entityTypes),entityId:z.string().trim().min(1).max(160),eventType:z.enum(eventTypes),
       eventTimestamp:z.string().datetime({offset:true}),sourceSystem:z.string().trim().min(1).max(80),
       sourceEventId:z.string().trim().min(1).max(160),sourceRecordId:z.string().trim().min(1).max(160),
-      correlationId:z.string().trim().max(160).nullable(),schemaVersion:z.string().trim().min(1).max(32),
+      correlationId:z.string().trim().max(160).nullable().optional(),schemaVersion:z.string().trim().min(1).max(32),
       attributes:z.record(z.unknown())
     }).strict()
   }
@@ -91,7 +91,7 @@ function normalizeCell(field,value) {
   const trimmed=value.trim();
   if (trimmed!=="") return trimmed;
   if (field==="attributes") return {};
-  if (["completedAt","city","warehouse","productCategory","vendorId","description","activityId","allocationBasis","correlationId"].includes(field)) return null;
+  if (["completedAt","city","warehouse","productCategory","vendorId","description","activityId","allocationBasis","correlationId"].includes(field)) return undefined;
   if (field==="schemaVersion") return "1.0";
   return trimmed;
 }
@@ -128,6 +128,18 @@ export function parseAndValidateImport(dataset,csv) {
     const result=definition.schema.safeParse(normalized);
     if (!result.success) {
       for (const issue of result.error.issues) errors.push({field:issue.path.join("."),message:issue.message});
+    }
+    if (result.success && dataset==="cost.activities") {
+      if (result.data.status==="completed" && !result.data.completedAt) errors.push({field:"completedAt",message:"completedAt is required when status is completed"});
+      if (result.data.status!=="completed" && result.data.completedAt) errors.push({field:"completedAt",message:"completedAt must be empty unless status is completed"});
+    }
+    if (result.success && dataset==="cost.records") {
+      if (result.data.costScope==="direct" && !result.data.activityId) errors.push({field:"activityId",message:"Direct cost records must reference an activity"});
+      if (result.data.costScope==="shared" && (result.data.activityId || result.data.allocationBasis!=="completed_activities")) errors.push({field:"allocationBasis",message:"Shared costs require completed_activities allocation and no activityId"});
+      if (result.data.costScope==="direct" && result.data.allocationBasis) errors.push({field:"allocationBasis",message:"Direct costs do not use an allocation basis"});
+    }
+    if (result.success && dataset==="ops.events" && Buffer.byteLength(JSON.stringify(result.data.attributes),"utf8")>10000) {
+      errors.push({field:"attributes",message:"Event attributes exceed the 10 KB limit"});
     }
     rows.push({
       rowNumber:index+1,rawRow:raw,normalizedRow:result.success?result.data:null,
