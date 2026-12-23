@@ -28,6 +28,6 @@ Rentomojo is the initial customer hypothesis, not a confirmed customer or design
 
 ## Current release
 
-The first implementation increment establishes the application shell and a SpendGuard slice: workspace registration/login, RBAC foundation, tenant-aware PostgreSQL, vendors, purchase orders, goods receipts, invoices, reconciliation runs, exceptions, resolution records and audit events.
+The implementation now includes CI-verified first vertical slices for SpendGuard, OpsRadar, Cost Intelligence, GrowthPayback, Scenario Lab, Evidence Copilot and staged CSV Data Imports. Executive Overview is being added as a read-only, role-filtered view across those sources. These slices form an engineering release, not production certification or evidence of a customer deployment.
 
-Everything else remains a planned module until its end-to-end acceptance criteria are implemented and tested.
+Remaining work includes broader source imports, contract/rate-card and credit-note workflows, a searchable audit browser, governed reports, workspace administration, adversarial security/performance validation and an approved pilot.

@@ -63,3 +63,12 @@ The Data Imports first slice adds CSV parser and service-integration coverage.
 - Unit tests cover BOM/CRLF, quoted commas, escaped quotes, multiline fields, malformed quotes, duplicate headers, header-only uploads, row-width mismatch, cell size, domain validation, intra-file duplicate IDs, OpsRadar JSON attributes and source-role permissions.
 - PostgreSQL integration covers staging, row preview, same-file replay, tenant isolation, domain reference failures, full-batch rollback, successful commit, committed-batch replay, target IDs, audit events and committed-row immutability.
 - CI verification is pending on `feature/data-imports-staging`.
+
+
+## Executive Overview
+
+The first Executive Overview slice adds read-only, role-filtered cross-domain aggregation.
+
+- Unit tests cover the current role-to-section and import-source visibility mapping.
+- PostgreSQL integration verifies filtered sections after a membership role change, import counts restricted to readable source types, operational summary counts and tenant isolation across two workspaces.
+- CI verification is pending on `feature/executive-overview`.

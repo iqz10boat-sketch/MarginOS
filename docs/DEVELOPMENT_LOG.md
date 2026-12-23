@@ -88,3 +88,12 @@
 - Added staging, detail, listing and commit endpoints. Commit calls existing domain services using the same tenant transaction, so one bad reference or domain conflict rolls back the complete batch.
 - Added a React staging workflow with template column guidance, history, SHA-256 identity, preview errors and explicit commit action.
 - GitHub Actions run 51320006549 passed on feature head 13e69163d838d64599e0d4a0a46a18794e16c971: 45 tests passed, 0 failed, 0 skipped; migration 007_data_imports applied; static checks and the React production build passed. The PL/pgSQL trigger was split by table type after the first integration run exposed a record-field mismatch. The Vite build reports a main chunk over 500 kB; route-level code splitting remains a performance follow-up. Invoice/PO/GRN, acquisition/economics and external provider imports remain out of scope.
+
+
+## 2026-12-23 — Executive Overview first vertical slice
+
+- Added authenticated read-only `GET /api/v1/overview`. Each domain query is gated by the current membership role's read permission.
+- Added SpendGuard counts, open invoice exception details and detected exposure grouped by currency; OpsRadar event/finding summaries; saved Cost Intelligence and GrowthPayback snapshots; immutable Scenario Lab history; and permission-filtered import status.
+- Added a React executive dashboard with separate domain panels, latest evidence records, links to source modules, loading/error/empty states and explicit interpretation boundaries.
+- Added unit coverage for role-to-section mapping and PostgreSQL integration coverage for tenant isolation, import source visibility and current-membership role changes.
+- CI verification is pending on `feature/executive-overview`. The overview does not combine currencies, create new financial calculations, forecast outcomes or claim causal impact.
