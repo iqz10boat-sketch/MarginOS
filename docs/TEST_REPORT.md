@@ -37,3 +37,15 @@ GrowthPayback code head `b6a6a32eec9a7074b9e1d7631889e8f9962dfe38` passed GitHub
 - Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
 - Reviewer concurrency, worker retry/dead-letter, CSV parser, browser E2E, load, dependency and secret-scanning tests.
 - No performance, production-readiness or security-certification claims are made.
+
+
+## Scenario Lab
+
+Scenario Lab commit `232d5a0bf159b8c63c2569d086807cca57f2e3d1` passed GitHub Actions run [51277542132](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51277542132).
+
+- 32 tests passed; 0 failed; 0 skipped.
+- Applied migration `006_scenario_lab`.
+- Unit tests covered deterministic growth and cost sensitivities, retention clamping and unavailable baseline values.
+- PostgreSQL integration combined a saved GrowthPayback metric and Cost Intelligence metric, verified projected CAC/contribution/operating cost, cross-tenant baseline and run isolation, scenario history/detail, and immutable scenario snapshots.
+- Static checks and the React/Vite production build passed.
+- Audit Log code and UI are being added after this run and require a later dedicated CI run.
