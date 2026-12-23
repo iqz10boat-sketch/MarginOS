@@ -50,3 +50,16 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 
 - `scenario_runs` stores an immutable what-if result with name, tenant-owned GrowthPayback baseline, optional Cost Intelligence baseline, formula version, assumptions, results and inherited source lineage. RLS is enabled and forced; a database trigger rejects updates and deletes.
 - Audit Log reads the existing append-only `audit_events` table through a tenant-scoped, paginated query. The API exposes no mutation route.
+
+
+## Data Imports
+
+- `import_batches` stores tenant, dataset identifier, filename, SHA-256 checksum, validation/commit status, row counts and actor/timestamps.
+- `import_batch_rows` stores each staged raw row, normalized row, validation errors and destination resource id after commit.
+- Both tables use RLS with FORCE ROW LEVEL SECURITY. Exact file+dataset checksum is unique per tenant.
+- A committed batch and its rows are immutable by database triggers. The original file blob is not stored, but staged row payloads remain available for review and traceability.
+
+## Reports
+
+- `report_runs` stores tenant-scoped report type, name, parameters, generated results, source lineage, formula version and creator/time.
+- RLS is enabled and forced. A database trigger rejects updates/deletes so a saved report remains a reproducible point-in-time snapshot.
