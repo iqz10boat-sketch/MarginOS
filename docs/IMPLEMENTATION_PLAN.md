@@ -12,8 +12,8 @@
 | M7 | GrowthPayback | Spend attribution, cohorts, retention, contribution and CAC payback | First API/UI vertical slice CI-verified in run 51270554977 (29 tests, 0 failures/skips); production connectors and touchpoint inference remain out of scope |
 | M8 | Scenario Lab | Versioned assumptions, deterministic API/UI comparisons, immutable runs and source lineage | First API/UI vertical slice CI-verified in run 51314209764 (34 tests, 0 failures/skips); enhancements remain |
 | M9 | Evidence Copilot | Query registry, read-only tools, evidence references, optional model adapter | First registered-query API/UI slice CI-verified in run 51316660023 (38 tests, 0 failures/skips); no model adapter |
-| M10 | Imports, Executive Overview and complete web workflows | Staging, mapping, validation, atomic commit, role-filtered cross-domain overview | Four-source import slice CI-verified (45 tests); Executive Overview API/UI implemented on feature branch; CI pending |
-| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Not started |
+| M10 | Imports, Executive Overview and complete web workflows | Staging, mapping, validation, atomic commit, role-filtered cross-domain overview | Complete first slices: Data Imports run 51320006549 (45 tests) and Executive Overview run 51321848124 (47 tests); latest main run 51322122352 passed 47 tests |
+| M11 | Security/quality audit | Integration, E2E, adversarial and performance reports | Initial RLS/runtime-role, pooled-context, live-membership and refresh-concurrency regression tests on feature branch; CI pending; broader audit remains |
 | M12 | Demonstration/pilot preparation | Synthetic connected dataset, walkthrough and pilot evidence | Not started |
 
 ## Engineering order

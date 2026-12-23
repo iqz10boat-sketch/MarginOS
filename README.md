@@ -4,7 +4,7 @@
 
 MarginOS is an intelligence layer for operations-intensive businesses. It is designed to connect vendor spend, operating activity, customer outcomes and financial contribution without replacing a company's ERP, CRM, fleet or logistics systems.
 
-> Current delivery status: foundation/SpendGuard, OpsRadar, Cost Intelligence and GrowthPayback have CI-verified API/UI vertical slices. Scenario Lab's first connected API/UI vertical slice passed GitHub Actions run 51314209764: 34 tests passed, 0 failed, 0 skipped; all migrations, static checks and the production frontend build passed.
+> Current delivery status: foundation/SpendGuard, OpsRadar, Cost Intelligence and GrowthPayback have CI-verified API/UI vertical slices. Scenario Lab, Evidence Copilot, four-source Data Imports and the role-filtered Executive Overview all have CI-verified API/UI slices. The merged Executive Overview passed Actions run 51321848124 (47 tests, 0 failures/skips), and the latest main-branch run 51322122352 also passed all 47 tests.
 
 ## Implemented in this branch
 
@@ -23,7 +23,7 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection.
 - Evidence Copilot registered read-only queries over tenant-scoped invoice/operational exceptions and saved cost, growth and scenario snapshots, with append-only query audit metadata and source references (first slice; no LLM connector).
 - Data Imports staged CSV batches with strict source schemas, row-level validation previews, SHA-256 duplicate-upload detection, explicit atomic commits and source-service idempotency (CI-verified in Actions run 51320006549: 45 tests, 0 failures/skips; migrations 001–007, static checks and production build passed).
-- Executive Overview role-filtered cross-domain counts, open exception summaries, per-currency detected exposure, latest formula-versioned cost/growth snapshots, scenario history and import status (feature branch; CI verification pending).
+- Executive Overview role-filtered cross-domain counts, open exception summaries, per-currency detected exposure, latest formula-versioned cost/growth snapshots, scenario history and import status (CI-verified in run 51321848124: 47 tests, 0 failures/skips).
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
@@ -80,9 +80,9 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 
 ## Current limitations
 
-- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified (29 tests, no failures or skips). Its explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Data Imports, Reports, audit-log browsing and user administration are not implemented yet. Evidence Copilot's first registered-query vertical slice is implemented; no model provider or arbitrary SQL access is connected. Scenario Lab's first vertical slice is CI-verified (34 tests, 0 failures/skips) but remains a deterministic what-if tool, not a forecast or causal model.
+- SpendGuard is the first verified vertical slice. OpsRadar is CI-verified. Cost Intelligence has a complete first API/UI/data slice and is CI-verified. GrowthPayback's first API/UI vertical slice is CI-verified (29 tests, no failures or skips). Its explicit limitations remain: supplied attribution weights rather than touchpoint inference, source-level acquisition deduplication required upstream, exact-currency calculations without FX, and no production marketing/CRM connectors. Reports, audit-log browsing, tenant/user administration and settings management are not implemented yet. Data Imports and Executive Overview are implemented and CI-verified. Evidence Copilot's first registered-query vertical slice is implemented; no model provider or arbitrary SQL access is connected. Scenario Lab's first vertical slice is CI-verified (34 tests, 0 failures/skips) but remains a deterministic what-if tool, not a forecast or causal model.
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
-- CSV import staging, object-storage integration, password reset, account invitations, MFA and a production email provider are not implemented.
+- Object-storage uploads for CSVs, password reset, account invitations, MFA and a production email provider are not implemented. CSV imports currently use bounded direct JSON transport and four registered source types.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
 - The CI integration suite covers key core paths, but complete browser E2E, broader concurrency/failure-path coverage, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
 

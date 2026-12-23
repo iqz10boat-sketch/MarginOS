@@ -53,7 +53,7 @@ The first Evidence Copilot slice adds fixed-query intent routing and a PostgreSQ
 
 - Unit coverage verifies supported intent routing, refusal of ambiguous/arbitrary SQL prompts and permission-filtered capabilities.
 - PostgreSQL integration covers an OpsRadar exception queried through Copilot, zero-row isolation for a second tenant, source evidence links, and audit logging of intent/result counts without storing the raw question.
-- CI verification is pending on `feature/evidence-copilot`. This release has no model provider or LLM-generated arithmetic.
+- GitHub Actions run [51316660023](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51316660023) passed 38 tests, 0 failed, 0 skipped; migrations, static checks and the React production build passed. This release has no model provider or LLM-generated arithmetic.
 
 
 ## Data Imports
@@ -62,7 +62,7 @@ The Data Imports first slice adds CSV parser and service-integration coverage.
 
 - Unit tests cover BOM/CRLF, quoted commas, escaped quotes, multiline fields, malformed quotes, duplicate headers, header-only uploads, row-width mismatch, cell size, domain validation, intra-file duplicate IDs, OpsRadar JSON attributes and source-role permissions.
 - PostgreSQL integration covers staging, row preview, same-file replay, tenant isolation, domain reference failures, full-batch rollback, successful commit, committed-batch replay, target IDs, audit events and committed-row immutability.
-- CI verification is pending on `feature/data-imports-staging`.
+- GitHub Actions run [51320006549](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51320006549) passed 45 tests, 0 failed, 0 skipped; migration 007, static checks and the React production build passed.
 
 
 ## Executive Overview
@@ -71,4 +71,4 @@ The first Executive Overview slice adds read-only, role-filtered cross-domain ag
 
 - Unit tests cover the current role-to-section and import-source visibility mapping.
 - PostgreSQL integration verifies filtered sections after a membership role change, import counts restricted to readable source types, operational summary counts and tenant isolation across two workspaces.
-- CI verification is pending on `feature/executive-overview`.
+- Pull request CI run [51321848124](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51321848124) passed 47 tests, 0 failed, 0 skipped. The merged main-branch run [51322122352](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51322122352) also passed 47 tests and the production build.
