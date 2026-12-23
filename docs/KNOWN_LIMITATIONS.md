@@ -13,8 +13,10 @@ This document tracks what is actually present in the repository. A planned scree
 | Multi-tenancy | Tenant-aware transaction helper, PostgreSQL RLS and server-side role/permission checks | Adversarial tenant-isolation matrix for all domains remains outstanding. |
 | SpendGuard | Vendor, PO, GRN and invoice workflows; partial receipts; decimal-safe validation; idempotent reconciliation; evidence-backed exceptions; human review and audit | Contract/rate-card lifecycle, credit notes, document ingestion and PO/GRN/invoice CSV adapters remain incomplete. |
 | OpsRadar | Normalized event ingestion, source idempotency, entity/correlation matching, deterministic failure/SLA/delay/idle rules, append-only event ledger, RLS, evidence and reviewer disposition | CI passed on 5d035ab9a7043130054a35da9d813b47b33afdf3. No predictive failure probability or automatic dispatch actions. |
-| Scenario Lab | Deterministic sensitivity scenarios against saved GrowthPayback and optional Cost Intelligence baselines; versioned assumptions, stored results, inherited lineage and immutable snapshots; responsive React builder/history | Current CI run 51277542132 on head 232d5a0bf159b8c63c2569d086807cca57f2e3d1 passed 32 tests (0 failed, 0 skipped). Not a forecast or causal model; no currency conversion. |
-| Audit Log | Read-only, paginated and tenant-scoped audit event listing with actor/action/resource/time filters and metadata inspection | API/UI implementation added; dedicated CI verification pending. No event mutation routes. |
+| Scenario Lab | Deterministic sensitivity scenarios against saved GrowthPayback and optional Cost Intelligence baselines; versioned assumptions, stored results, inherited lineage and immutable snapshots; responsive React builder/history | Initial CI run 51277542132 passed 32 tests; current combined branch CI pending. Not a forecast or causal model; no currency conversion. |
+| Reports | Immutable finance, growth, operations and workspace report snapshots, date-window filters, tenant-scoped history and source lineage | Initial API/UI slice added; combined full-stack CI pending. Point-in-time snapshots only, no exports/FX/causal proof. |
+| Data Imports | CSV staging, allow-listed schemas for cost activities/records, growth spend and OpsRadar events, row preview/errors, source-idempotent atomic commit, tenant RLS and immutable committed batches | Initial API/UI slice added; combined full-stack CI pending. CSV only (1 MB / 5,000 rows), fixed headers, no field mapping or provider connectors; staged raw row values are retained and must be treated as sensitive. |
+| Audit Log | Read-only, paginated and tenant-scoped audit event listing with actor/action/resource/time filters and metadata inspection | API/UI implementation added; full-stack CI verification pending. No event mutation routes. |
 | GrowthPayback | Tenant-RLS channels/campaigns; source-idempotent spend/acquisition/monthly economics; tenant-namespaced HMAC customer pseudonyms; caller-supplied weighted attribution; CAC, contribution, recorded retention, coverage and payback snapshots; append-only source ledger; immutable metric runs; authenticated React workflow | Actions run 51270554977 passed on head b6a6a32eec9a7074b9e1d7631889e8f9962dfe38: 29 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and production web build passed. Attribution is not causal; touchpoints are not inferred; acquisition-event deduplication is upstream; selected spend window is a simplifying policy; no FX or live source connectors. |
 | Cost Intelligence | Source-identified activities, direct/shared cost records, completed-activity cost metric, budget comparison, immutable metric snapshots and React workflow | CI passed on commit aa252b748cd227f17a59c372ac6839486d56a5 (22 tests passed). First release supports completed_activities allocation only; no FX conversion or causal cost analysis. |
 | Synthetic demo script | Local SpendGuard-only seeder and walkthrough | Not run against a local stack; does not seed other modules. |
@@ -22,9 +24,8 @@ This document tracks what is actually present in the repository. A planned scree
 ## Planned, not yet implemented
 
 - Evidence Copilot
-- Data Imports
 - Executive Overview
-- Reports, audit-log browser, tenant/user administration and settings management.
+- Evidence Copilot model integration, report file export, external connectors, tenant/user administration and settings management.
 
 ## Verification status
 
