@@ -67,3 +67,18 @@
 - GitHub Actions run 51270554977 passed on code head b6a6a32eec9a7074b9e1d7631889e8f9962dfe38: 29 tests passed, 0 failed, 0 skipped; migrations 004 and 005 applied; static checks and the production web build passed.
 - Corrected the CAC denominator edge case: CAC remains unavailable when no selected-currency spend rows exist, including when only foreign-currency spend is present.
 - Documented boundaries: caller-supplied attribution weights, no clickstream inference, source acquisition deduplication remains upstream, no FX conversion and no external marketing/CRM connectors.
+
+
+## 2026-12-23 — Scenario Lab first end-to-end slice
+
+- Added migration 006 with tenant-RLS immutable scenario run snapshots.
+- Added deterministic decimal.js scenario engine for growth spend/acquisition/contribution/retention assumptions and optional operating activity/unit-cost assumptions.
+- Added tenant-scoped APIs to calculate, list and retrieve saved scenarios with baseline references, formula version and inherited source lineage.
+- Added React Scenario Lab builder, baseline selectors, scenario comparison results and saved history.
+- GitHub Actions run 51277542132 passed on commit 232d5a0bf159b8c63c2569d086807cca57f2e3d1: 32 tests passed, 0 failed, 0 skipped; migration 006 applied and frontend build passed.
+
+## 2026-12-23 — Audit Log API and frontend
+
+- Added tenant-scoped, permission-protected, paginated audit event search with action/resource/outcome/actor/time filters.
+- Added read-only React Audit Log with metadata evidence, request IDs and pagination.
+- Added an integration test for tenant isolation, filters, actor resolution and invalid date ranges. Dedicated CI verification pending.
