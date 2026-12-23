@@ -19,7 +19,8 @@ MarginOS is an intelligence layer for operations-intensive businesses. It is des
 - Evidence-linked exceptions and human exception resolution. Reconciliation never approves, rejects or pays an invoice.
 - OpsRadar normalized event ingestion, correlation, deterministic exception rules, evidence and human review.
 - Cost Intelligence activity/cost/budget workflows and saved decimal-safe cost-per-completed-activity snapshots with source lineage.
-- GrowthPayback channel/campaign, spend, pseudonymous acquisition, weighted attribution and monthly customer economics workflows, with CAC, contribution, recorded retention, coverage and payback snapshots.\n- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection.\n- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection (feature-branch CI verification pending).
+- GrowthPayback channel/campaign, spend, pseudonymous acquisition, weighted attribution and monthly customer economics workflows, with CAC, contribution, recorded retention, coverage and payback snapshots.
+- Scenario Lab baseline discovery, bounded what-if assumptions, deterministic growth/cost sensitivity calculations, immutable saved runs and source-lineage inspection.
 - React workspace shell and SpendGuard record views with vendor, PO, GRN and invoice creation, reconciliation and human exception review.
 - Docker Compose for PostgreSQL, Redis, MinIO, API, worker and web development services.
 - Unit tests plus PostgreSQL-backed SpendGuard and OpsRadar integration suites; CI provisions PostgreSQL, applies numbered migrations and runs the API tests.
