@@ -7,7 +7,7 @@ import {asyncRoute,ok,pagination} from "../lib/http.js";
 import {badRequest,notFound} from "../lib/errors.js";
 import {createChannel,createCampaign,createSpend,createAcquisition,createEconomics,calculateCampaignMetrics} from "../services/growth-service.js";
 const router=Router();router.use(authenticate);
-const date=z.string().date(),month=z.string().regex(/^\d{4}-\d{2}-01$/),currency=z.string().regex(/^[A-Z]{3}$/),money=z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
+const date=z.string().date(),month=z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-01$/),currency=z.string().regex(/^[A-Z]{3}$/),money=z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
 const pseudonymousKey=z.string().trim().min(8).max(256).refine(value=>! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),"Use an opaque pseudonymous key, not an email address");
 const channelSchema=z.object({channelCode:z.string().trim().min(1).max(80),name:z.string().trim().min(2).max(160)}).strict();
 const campaignSchema=z.object({channelId:z.string().uuid(),campaignCode:z.string().trim().min(1).max(100),name:z.string().trim().min(2).max(180)}).strict();
