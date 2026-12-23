@@ -284,7 +284,7 @@ async function reconcile(client, { tenantId, userId, invoiceId, requestId }) {
        GROUP BY grl.purchase_order_line_id
      ) receipts ON receipts.purchase_order_line_id=il.purchase_order_line_id
      LEFT JOIN (
-       SELECT il2.purchase_order_line_id,SUM(il2.quantity) AS billed_quantity
+       SELECT il2.purchase_order_line_id,GREATEST(SUM(il2.quantity-COALESCE((SELECT SUM(cnl.quantity) FROM credit_note_lines cnl JOIN credit_notes cn ON cn.tenant_id=cnl.tenant_id AND cn.id=cnl.credit_note_id WHERE cnl.tenant_id=il2.tenant_id AND cnl.invoice_line_id=il2.id AND cn.status='posted'),0)),0) AS billed_quantity
        FROM invoice_lines il2 JOIN invoices i2 ON i2.tenant_id=il2.tenant_id AND i2.id=il2.invoice_id
        WHERE il2.tenant_id=$1 AND i2.purchase_order_id=$3 AND i2.id<>$2 AND i2.status<>'void'
        GROUP BY il2.purchase_order_line_id
