@@ -312,6 +312,7 @@ export default function SpendGuard() {
   }[tab];
 
   return <section className="page-section">
+    <div className="credit-note-entry"><a className="button button-secondary button-small" href="/credit-notes">Open Credit Notes ledger →</a></div>
     <div className="page-heading">
       <div>
         <div className="eyebrow">FINANCIAL CONTROL</div>
