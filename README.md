@@ -31,7 +31,7 @@ Docker Engine/Desktop with Compose v2, or Node.js 22 and PostgreSQL 16. Copy .en
 ## Run locally with Docker
 
 1. Copy .env.example to .env.
-2. Set JWT_ACCESS_SECRET, POSTGRES_ADMIN_PASSWORD, MARGINOS_APP_PASSWORD and MARGINOS_MIGRATOR_PASSWORD to unique local values.
+2. Set JWT_ACCESS_SECRET, CUSTOMER_KEY_HASH_SECRET, POSTGRES_ADMIN_PASSWORD, MARGINOS_APP_PASSWORD and MARGINOS_MIGRATOR_PASSWORD to unique local values.
 3. Run: docker compose up --build
 4. Open http://localhost:5173. API health is available at http://localhost:4000/health/live and /health/ready.
 
