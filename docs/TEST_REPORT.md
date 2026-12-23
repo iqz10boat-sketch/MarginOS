@@ -21,6 +21,10 @@ Source tests added at commit f130fb659d465c7e2dffaa10b1ba50a793118e79.
 - PostgreSQL integration covers activity creation, direct/shared cost ingestion, idempotent replay, budget creation and persisted metric lineage.
 - Actions run 51049290410 passed 21 tests on the initial implementation. Hardening commit aa252b748cd227f17a59c372ac6839486d56a5a5 passed Actions run 51049844097: 22 passed, 0 failed, 0 skipped. The current run applied migration 003_cost_intelligence, checked cross-tenant metric isolation and immutable-snapshot enforcement, then passed static checks and the frontend production build.
 
+## GrowthPayback
+
+Backend commit 4d63030c95bcaf1236c419a641c3a1fc368c3878 passed Actions run 51051670157: 26 tests passed, 0 failed, 0 skipped. The run applied migration 004 and exercised source idempotency/conflict rejection, attribution validation, CAC/contribution/retention/coverage/payback calculations, tenant isolation and immutable metric snapshots. Static checks and the production frontend build passed. The run preceded the dedicated GrowthPayback React screen; a fresh CI run is required for the full branch head.
+
 ## Remaining validation
 
 - Broader tenant-isolation read/write/update/delete and pooled-connection reuse tests.
