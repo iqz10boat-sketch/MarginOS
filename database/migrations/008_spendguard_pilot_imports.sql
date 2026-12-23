@@ -34,3 +34,13 @@ ALTER TABLE spend_source_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_scope ON spend_source_records
   USING (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid)
   WITH CHECK (tenant_id=nullif(current_setting('app.tenant_id',true),'')::uuid);
+
+CREATE FUNCTION reject_spend_source_record_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'SpendGuard source mappings are append-only';
+END;
+$$;
+CREATE TRIGGER spend_source_records_append_only
+  BEFORE UPDATE OR DELETE ON spend_source_records
+  FOR EACH ROW EXECUTE FUNCTION reject_spend_source_record_mutation();

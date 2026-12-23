@@ -110,9 +110,10 @@ export async function importSpendInvoice(client,{tenantId,actorId,requestId,body
   if(existing)return {id:existing,duplicate:true};
   const vendorId=await resolveSource(client,{tenantId,entityType:"vendor",sourceSystem:body.sourceSystem,sourceRecordId:body.vendorSourceRecordId});
   const purchaseOrderId=await resolveSource(client,{tenantId,entityType:"purchase_order",sourceSystem:body.sourceSystem,sourceRecordId:body.purchaseOrderSourceRecordId});
-  const po=await client.query("SELECT vendor_id FROM purchase_orders WHERE tenant_id=$1 AND id=$2",[tenantId,purchaseOrderId]);
+  const po=await client.query("SELECT vendor_id,currency FROM purchase_orders WHERE tenant_id=$1 AND id=$2",[tenantId,purchaseOrderId]);
   if(!po.rowCount)throw notFound("Imported purchase order not found");
   if(po.rows[0].vendor_id!==vendorId)throw conflict("Imported invoice vendor does not match the selected purchase order vendor");
+  if(po.rows[0].currency!==body.currency)throw conflict("Imported invoice currency does not match the purchase order currency");
   const resolvedLines=[];
   for(const line of body.lines){
     const poLine=await client.query("SELECT id FROM purchase_order_lines WHERE tenant_id=$1 AND purchase_order_id=$2 AND source_line_id=$3",[tenantId,purchaseOrderId,line.sourceLineId]);

@@ -11,7 +11,7 @@ const protectedTables = [
   "cost_activities","cost_records","cost_budgets","cost_metric_runs",
   "marketing_channels","marketing_campaigns","marketing_spend","customer_acquisitions",
   "acquisition_attributions","customer_monthly_economics","growth_metric_runs",
-  "scenario_runs","import_batches","import_batch_rows"
+  "scenario_runs","import_batches","import_batch_rows","spend_source_records"
 ];
 
 function responseCookies(response) {

@@ -233,9 +233,9 @@ const templates = {
       if(taxes.minus(value.taxTotal).abs().gt("0.01"))ctx.addIssue({code:z.ZodIssueCode.custom,path:["taxTotal"],message:"Tax total must equal the sum of invoice line tax amounts"});
       if(subtotal.plus(taxes).plus(value.additionalCharges).minus(value.totalAmount).abs().gt("0.01"))ctx.addIssue({code:z.ZodIssueCode.custom,path:["totalAmount"],message:"Total must equal subtotal, tax and additional charges"});
     }),
-    idempotencyField: "sourceRecordId"
+    idempotencyField: "sourceRecordId",
+    exampleCsv: "sourceSystem,sourceRecordId,vendorSourceRecordId,purchaseOrderSourceRecordId,invoiceNumber,invoiceDate,currency,subtotal,taxTotal,additionalCharges,totalAmount,linesJson\nyour_erp,invoice-001,vendor-001,po-001,INV-EXAMPLE-001,2026-12-03,INR,945.00,0.00,0.00,945.00,\"[{\"\"sourceLineId\"\":\"\"line-001\"\",\"\"description\"\":\"\"Maintenance service\"\",\"\"quantity\"\":\"\"9\"\",\"\"unitPrice\"\":\"\"105.00\"\",\"\"taxAmount\"\":\"\"0.00\"\"}]\"\n"
   }
-    exampleCsv: "sourceSystem,sourceRecordId,vendorSourceRecordId,purchaseOrderSourceRecordId,invoiceNumber,invoiceDate,currency,subtotal,taxTotal,additionalCharges,totalAmount,linesJson\nyour_erp,invoice-001,vendor-001,po-001,INV-EXAMPLE-001,2026-12-03,INR,945.00,0.00,0.00,945.00,\"[{\"\"sourceLineId\"\":\"\"line-001\"\",\"\"description\"\":\"\"Maintenance service\"\",\"\"quantity\"\":\"\"9\"\",\"\"unitPrice\"\":\"\"105.00\"\",\"\"taxAmount\"\":\"\"0.00\"\"}]\"\n",
 };
 
 export const IMPORT_TEMPLATES = Object.freeze(templates);

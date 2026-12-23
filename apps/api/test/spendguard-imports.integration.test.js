@@ -82,4 +82,12 @@ test("SpendGuard imports link vendors, purchase orders, receipts and invoices be
     [owner.tenant.id,source]
   ),owner.user.id);
   assert.equal(mappings.rows[0].total,4);
+  await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+    "UPDATE spend_source_records SET source_record_id=source_record_id WHERE tenant_id=$1 AND source_system=$2",
+    [owner.tenant.id,source]
+  ),owner.user.id),/SpendGuard source mappings are append-only/);
+  await assert.rejects(withTenant(owner.tenant.id,client=>client.query(
+    "DELETE FROM spend_source_records WHERE tenant_id=$1 AND source_system=$2",
+    [owner.tenant.id,source]
+  ),owner.user.id),/SpendGuard source mappings are append-only/);
 });
