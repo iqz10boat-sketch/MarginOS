@@ -7,6 +7,7 @@ import OpsRadar from "./pages/OpsRadar.jsx";
 import CostIntelligence from "./pages/CostIntelligence.jsx";
 import GrowthPayback from "./pages/GrowthPayback.jsx";
 import ScenarioLab from "./pages/ScenarioLab.jsx";
+import AuditLog from "./pages/AuditLog.jsx";
 import ModuleStatus from "./pages/ModuleStatus.jsx";
 
 function Protected({ children }) {
@@ -28,7 +29,7 @@ export default function App() {
       <Route path="copilot" element={<ModuleStatus title="Evidence Copilot" />} />
       <Route path="imports" element={<ModuleStatus title="Data Imports" />} />
       <Route path="reports" element={<ModuleStatus title="Reports" />} />
-      <Route path="audit" element={<ModuleStatus title="Audit Log" />} />
+      <Route path="audit" element={<AuditLog />} />
       <Route path="settings" element={<ModuleStatus title="Settings" />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
