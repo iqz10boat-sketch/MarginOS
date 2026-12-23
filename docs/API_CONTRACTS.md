@@ -54,7 +54,7 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - Recorded retention = active divided by active plus cancelled known matching-currency equivalents. Missing and foreign-currency records are disclosed separately, not silently counted as churn.
 - CAC payback months = CAC divided by monthly contribution per active customer, only when contribution is positive.
 - Exact currency-code matches only; no FX conversion. The spend date window follows the selected acquisition cohort window as an explicit simplifying policy, not causal proof.
-- Customer source keys are SHA-256 hashed before persistence. Send only opaque pseudonymous keys, never direct PII.
+- Customer source keys are SHA-256 hashed with a tenant namespace before persistence, preventing identical inputs from creating a cross-tenant linkable digest. Send only opaque pseudonymous keys, never direct PII.
 - Metric runs are immutable and preserve included/excluded source IDs as lineage.
 
 ## Not yet exposed
