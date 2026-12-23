@@ -54,3 +54,12 @@ The first Evidence Copilot slice adds fixed-query intent routing and a PostgreSQ
 - Unit coverage verifies supported intent routing, refusal of ambiguous/arbitrary SQL prompts and permission-filtered capabilities.
 - PostgreSQL integration covers an OpsRadar exception queried through Copilot, zero-row isolation for a second tenant, source evidence links, and audit logging of intent/result counts without storing the raw question.
 - CI verification is pending on `feature/evidence-copilot`. This release has no model provider or LLM-generated arithmetic.
+
+
+## Data Imports
+
+The Data Imports first slice adds CSV parser and service-integration coverage.
+
+- Unit tests cover BOM/CRLF, quoted commas, escaped quotes, multiline fields, malformed quotes, duplicate headers, header-only uploads, row-width mismatch, cell size, domain validation, intra-file duplicate IDs, OpsRadar JSON attributes and source-role permissions.
+- PostgreSQL integration covers staging, row preview, same-file replay, tenant isolation, domain reference failures, full-batch rollback, successful commit, committed-batch replay, target IDs, audit events and committed-row immutability.
+- CI verification is pending on `feature/data-imports-staging`.

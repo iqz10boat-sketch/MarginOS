@@ -96,6 +96,28 @@ All routes are prefixed with /api/v1. JSON success bodies are { data, requestId 
 - No LLM/provider is connected in this release. It does not generate financial arithmetic, predictions, causal findings or approvals. Ambiguous/unregistered questions are rejected with supported examples.
 - Results reflect only data already present in the tenant workspace. No production source connectors, FX conversion or cross-currency aggregation are included.
 
+## Data Imports
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | /imports/capabilities | Authenticated; per-template read/write capabilities returned | List supported CSV types, columns and import limits |
+| GET | /imports/batches | Authenticated; results restricted to readable domains | List tenant-scoped staged import batches |
+| POST | /imports/batches | Domain-specific write permission | Parse, validate and stage CSV rows without changing source ledgers |
+| GET | /imports/batches/:batchId | Domain-specific read permission | Retrieve original file metadata, row preview and validation results |
+| POST | /imports/batches/:batchId/commit | Domain-specific write permission | Commit every valid row in one tenant transaction |
+
+### Data Imports semantics
+
+- Supported source types are OpsRadar events, Cost Intelligence activities, Cost Intelligence cost records and GrowthPayback campaign spend.
+- Uploads are limited to 1.5 MB, 500 data rows, 32 columns and 4,000 characters per cell. The JSON parser allows 2 MB for the CSV string plus its JSON envelope.
+- The parser supports UTF-8 BOM, CRLF/LF, quoted commas, escaped double-quotes and multiline quoted fields. Header names must exactly match the selected template.
+- Every row is stored with original cell strings, normalized payload when valid, validation errors and CSV row number. Duplicate source identifiers within one file are flagged before staging.
+- Batch file SHA-256 is scoped by tenant and source type. Re-uploading identical content returns the existing batch.
+- Staging never creates operating records. Commit reuses existing domain services in the same PostgreSQL transaction as batch and audit updates. Any validation/reference/idempotency conflict rolls back all rows.
+- Existing domain idempotency handles source-record replay. Committed batches and their rows cannot be updated or deleted; the original preview and target record IDs remain available for traceability.
+- Read and write permissions are inherited from the source domain. Batch history is filtered in SQL so inaccessible source types do not affect returned counts or pagination.
+- The first release uses direct JSON upload, not object storage or background jobs. Corrected files are staged as new batches; there is no in-place row editing.
+
 ## Not yet exposed
 
 Contracts/rates CRUD, CSV import staging, Evidence Copilot, report generation, audit querying and user administration are not yet API-complete. Cost Intelligence, OpsRadar and GrowthPayback each have their initial API slices; production system connectors are not delivered.
