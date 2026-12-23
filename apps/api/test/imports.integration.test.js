@@ -64,7 +64,7 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
   const spendCsv = [
     "campaignId,sourceSystem,sourceRecordId,occurredOn,amount,currency",
     channel.status===201 ? campaign.payload.data.id+",ads,spend-import-1,2026-12-05,125.00,INR" : ""
-  ].join("\\n");
+  ].join("\n");
   const spendBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
     dataset: "growth.spend", fileName: "growth-spend.csv", csv: spendCsv
   }});
@@ -78,7 +78,7 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
   const costRecordCsv = [
     "sourceSystem,sourceRecordId,occurredOn,category,description,amount,currency,costScope,activityType,activityId",
     "import-test,direct-cost-1,2026-12-05,delivery_partner,Direct delivery cost,50.00,INR,direct,delivery," + activityId
-  ].join("\\n");
+  ].join("\n");
   const costBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
     dataset: "cost.records", fileName: "cost-records.csv", csv: costRecordCsv
   }});
@@ -91,7 +91,7 @@ test("Data Imports stages, previews and atomically commits tenant-scoped CSV bat
   const eventCsv = [
     "entityType,entityId,eventType,eventTimestamp,sourceSystem,sourceEventId,sourceRecordId,correlationId,schemaVersion,attributes",
     'delivery_task,task-import-1,TASK_FAILED,2026-12-05T09:00:00.000Z,wms,event-import-1,record-import-1,correlation-import-1,1.0,"{""reason"":""late_dispatch""}"'
-  ].join("\\n");
+  ].join("\n");
   const eventBatch = await call("/api/v1/imports/batches", { method: "POST", token: owner.accessToken, body: {
     dataset: "ops.events", fileName: "ops-events.csv", csv: eventCsv
   }});
