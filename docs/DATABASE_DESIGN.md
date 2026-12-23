@@ -41,6 +41,6 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 - `marketing_spend` stores source-identified spend with payload-hash idempotency.
 - `customer_acquisitions` stores hashed pseudonymous customer keys; `acquisition_attributions` stores campaign weights constrained to total exactly one.
 - `customer_monthly_economics` stores month-level subscription revenue, variable costs, currency and active/cancelled status, unique per acquisition/month.
-- `marketing_spend`, `customer_acquisitions`, `acquisition_attributions` and `customer_monthly_economics` are append-only at the database trigger layer; corrections require a compensating source record or a governed migration.
+- `marketing_spend`, `customer_acquisitions`, `acquisition_attributions` and `customer_monthly_economics` are append-only at the database trigger layer. No in-product correction/supersession workflow exists yet; authorised corrections require a controlled operator migration/rebuild.
 - `growth_metric_runs` stores immutable formula-versioned CAC, contribution, recorded retention, coverage and payback snapshots with source lineage.
 - Every GrowthPayback table uses ENABLE/FORCE ROW LEVEL SECURITY.
