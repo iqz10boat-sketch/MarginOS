@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
 
 const roadmap = [
-  { name: "SpendGuard", path: "/spendguard", status: "ACTIVE", description: "Vendor records, purchase orders, goods receipts, invoices and evidence-backed reconciliation." },
-  { name: "Cost Intelligence", path: "/cost-intelligence", status: "PLANNED", description: "Cost attribution, unit economics and cost variance explanations." },
-  { name: "OpsRadar", path: "/opsradar", status: "PLANNED", description: "Operational event correlation, SLA exceptions and outcome tracking." },
-  { name: "GrowthPayback", path: "/growth-payback", status: "PLANNED", description: "Acquisition cohorts, customer contribution and CAC payback." },
-  { name: "Scenario Laboratory", path: "/scenario-lab", status: "PLANNED", description: "Reproducible what-if analysis against a versioned baseline." },
-  { name: "Evidence Copilot", path: "/copilot", status: "PLANNED", description: "Controlled natural-language analysis over authorised, evidence-linked queries." }
+  { name: "SpendGuard", path: "/spendguard", status: "ACTIVE", description: "Vendor, purchase order, goods receipt, invoice and evidence-backed reconciliation workflows." },
+  { name: "Cost Intelligence", path: "/cost-intelligence", status: "ACTIVE", description: "Source-identified activity and cost records, budgets and saved unit-cost metrics." },
+  { name: "OpsRadar", path: "/opsradar", status: "ACTIVE", description: "Operational event correlation, deterministic SLA/failure exceptions and human review." },
+  { name: "GrowthPayback", path: "/growth-payback", status: "ACTIVE", description: "Attributed acquisition cohorts, CAC, contribution, recorded retention and payback." },
+  { name: "Scenario Lab", path: "/scenario-lab", status: "ACTIVE", description: "Deterministic sensitivity analysis against immutable growth and cost baselines." },
+  { name: "Audit Log", path: "/audit", status: "ACTIVE", description: "Read-only, tenant-scoped and append-only governance event history." },
+  { name: "Evidence Copilot", path: "/copilot", status: "PLANNED", description: "Controlled natural-language analysis over authorised, evidence-linked queries." },
+  { name: "Data Imports", path: "/imports", status: "PLANNED", description: "Staged mapping, validation, preview and controlled import commit." },
+  { name: "Reports", path: "/reports", status: "PLANNED", description: "Saved operational and financial reports with reproducible source lineage." }
 ];
 
 export default function ModuleStatus({ overview = false, title }) {
