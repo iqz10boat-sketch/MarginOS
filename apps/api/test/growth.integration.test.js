@@ -92,6 +92,16 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
  assert.equal(metric.payload.data.monthlyEconomicsCoverageRate,"50.0000");
  assert.equal(metric.payload.data.missingEconomicsEquivalents,"1.00000000");
  assert.equal(metric.payload.data.foreignCurrencyEconomicsRecordCount,1);
+ const channelsList=await call("/api/v1/growth/channels",{token:owner.accessToken});
+ const campaignsList=await call("/api/v1/growth/campaigns",{token:owner.accessToken});
+ const spendList=await call("/api/v1/growth/spend",{token:owner.accessToken});
+ const acquisitionList=await call("/api/v1/growth/acquisitions",{token:owner.accessToken});
+ const economicsList=await call("/api/v1/growth/economics",{token:owner.accessToken});
+ assert.equal(channelsList.status,200);assert.equal(channelsList.payload.data.items.length,1);
+ assert.equal(campaignsList.status,200);assert.equal(campaignsList.payload.data.items.length,1);
+ assert.equal(spendList.status,200);assert.equal(spendList.payload.data.items.length,1);
+ assert.equal(acquisitionList.status,200);assert.equal(acquisitionList.payload.data.items.length,4);
+ assert.equal(economicsList.status,200);assert.equal(economicsList.payload.data.items.length,3);
  const other=await call("/api/v1/auth/register",{method:"POST",body:{organisationName:"Other",email:"other-"+randomUUID()+"@example.test",password:"Test-password-2026-strong"}});
  assert.equal(other.status,201);
  const hidden=await call("/api/v1/growth/metrics/runs/"+metric.payload.data.id,{token:other.payload.data.accessToken});
