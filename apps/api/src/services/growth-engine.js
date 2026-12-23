@@ -26,7 +26,7 @@ export function calculateGrowthMetrics(input) {
   const weightedContribution=sum(observedRows.map(contribution));
   const activeContribution=sum(activeRows.map(contribution));
 
-  const cac=acquired.gt(0)?attributedSpend.div(acquired):null;
+  const cac=acquired.gt(0)&&includedSpend.length>0?attributedSpend.div(acquired):null;
   const contributionPerActive=active.gt(0)?activeContribution.div(active):null;
   const payback=cac&&contributionPerActive&&contributionPerActive.gt(0)?cac.div(contributionPerActive):null;
   const known=active.plus(cancelled);
@@ -40,7 +40,7 @@ export function calculateGrowthMetrics(input) {
     attributionMethod:input.attributionMethod,
     periods:{acquisitionStart:input.acquisitionPeriodStart,acquisitionEnd:input.acquisitionPeriodEnd,contributionMonth:input.contributionMonth},
     currency:input.currency,
-    attributedSpend:input.spendRecords.length?fixed(attributedSpend):null,
+    attributedSpend:includedSpend.length?fixed(attributedSpend):null,
     foreignCurrencySpendRecordCount:excludedSpend.length,
     acquiredCustomerEquivalents:fixed(acquired,8),
     customerAcquisitionCost:cac?fixed(cac,4):null,
