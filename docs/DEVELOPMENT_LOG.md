@@ -47,3 +47,10 @@
 - Concurrent budget duplicates return a domain conflict rather than a raw database error.
 - Expanded integration coverage for conflicting source IDs, budget duplication, cross-tenant metric reads and database-enforced immutable snapshots.
 - GitHub Actions run 51049844097 passed 22 tests, 0 failed, 0 skipped, plus migrations, static checks and the production web build.
+
+## 2026-12-23 — GrowthPayback React workflow
+
+- Resumed the existing `feature/growth-payback` branch and preserved the previously committed backend/migration.
+- Added the authenticated React workflow for channel/campaign setup, campaign spend, pseudonymous acquisitions, weighted attribution, monthly customer economics and metric history/detail.
+- Added cohort metric calculation, formula/lineage disclosure, loading/empty/error states and role-aware write controls.
+- Added route integration and responsive module styling. The backend CI run for commit 4d63030 passed 26 tests; a fresh Actions run is required for this full UI commit.
