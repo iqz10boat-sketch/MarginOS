@@ -69,3 +69,12 @@ Financial amounts use NUMERIC(18,2) and rates/quantities use NUMERIC(18,4). The 
 
 - `report_runs` stores tenant-scoped report type, name, parameters, generated results, source lineage, formula version and creator/time.
 - RLS is enabled and forced. A database trigger rejects updates/deletes so a saved report remains a reproducible point-in-time snapshot.
+
+
+## Credit Notes
+
+- `credit_notes` reference the original invoice, vendor and purchase order; invoice-scoped normalized credit numbers are unique.
+- `credit_note_lines` reference original invoice lines and PO lines, retaining credited quantity, source unit rate and tax amount.
+- Draft notes reserve uncredited quantity for subsequent drafts but do not change invoice reconciliation. Posting rechecks posted-credit quantity while holding the original invoice row lock.
+- Posted credit-note headers and lines are database-enforced immutable. Posted credits reduce previously billed quantities when future invoice reconciliations calculate remaining accepted receipt quantity.
+- All credit-note tables use RLS with FORCE ROW LEVEL SECURITY.
