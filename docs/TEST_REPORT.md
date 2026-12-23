@@ -49,3 +49,11 @@ Scenario Lab commit `232d5a0bf159b8c63c2569d086807cca57f2e3d1` passed GitHub Act
 - PostgreSQL integration combined a saved GrowthPayback metric and Cost Intelligence metric, verified projected CAC/contribution/operating cost, cross-tenant baseline and run isolation, scenario history/detail, and immutable scenario snapshots.
 - Static checks and the React/Vite production build passed.
 - Audit Log code and UI are being added after this run and require a later dedicated CI run.
+
+
+## Scenario Lab, Audit Log, Data Imports and Reports
+
+- Scenario Lab initially passed run 51277542132: 32 tests, 0 failed, 0 skipped; migration 006 applied.
+- Audit Log API/UI and Data Imports API/UI were added on the stacked `feature/scenario-lab` branch. Data Imports added migration 007 and covers staged CSV parsing, schema and row validation, immutable committed batches, source idempotency and atomic calls through four existing domain services.
+- Reports added migration 008 for immutable tenant-scoped report snapshots aggregating Cost Intelligence, GrowthPayback and OpsRadar evidence.
+- The latest combined branch head requires a fresh CI run after the import/report integration fixes. Do not consider Audit Log, Data Imports or Reports verified until that run is green.
