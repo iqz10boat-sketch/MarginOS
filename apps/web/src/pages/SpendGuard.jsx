@@ -134,6 +134,50 @@ export default function SpendGuard() {
     setFormOpen((value) => !value);
   }
 
+  async function openContractRates(contract) {
+    setSelectedContract(contract);
+    setRateFormOpen(false);
+    setError("");
+    try {
+      const result = await api("/contracts/" + contract.id + "/rates");
+      setContractRates(result.items || []);
+    } catch (err) { setError(err.message); }
+  }
+
+  async function createContractRate(event) {
+    event.preventDefault();
+    if (!selectedContract) return;
+    setSavingRate(true); setError(""); setActionMessage("");
+    try {
+      await api("/contracts/" + selectedContract.id + "/rates", {
+        method: "POST",
+        body: JSON.stringify({
+          rateCode: rateDraft.rateCode, description: rateDraft.description, unit: rateDraft.unit,
+          unitRate: rateDraft.unitRate, effectiveFrom: rateDraft.effectiveFrom,
+          effectiveTo: rateDraft.effectiveTo || null
+        })
+      });
+      const refreshed = await api("/contracts/" + selectedContract.id + "/rates");
+      setContractRates(refreshed.items || []);
+      setRateDraft({ rateCode: "", description: "", unit: "delivery", unitRate: "0.0000", effectiveFrom: today, effectiveTo: "" });
+      setRateFormOpen(false);
+      setActionMessage("Effective-dated contract rate added. Rate records cannot be edited or deleted.");
+      await loadReferences();
+      await load();
+    } catch (err) { setError(err.message); }
+    finally { setSavingRate(false); }
+  }
+
+  async function activateContract(contract) {
+    setError(""); setActionMessage("");
+    try {
+      await api("/contracts/" + contract.id + "/status", { method: "PATCH", body: JSON.stringify({ status: "active" }) });
+      setActionMessage("Contract activated. Purchase orders can now select its effective rates.");
+      await Promise.all([load(), loadReferences()]);
+      if (selectedContract?.id === contract.id) setSelectedContract(current => ({ ...current, status: "active" }));
+    } catch (err) { setError(err.message); }
+  }
+
   async function createRecord(event) {
     event.preventDefault();
     setSaving(true);
@@ -302,6 +346,16 @@ export default function SpendGuard() {
         <label>Currency<select name="defaultCurrency" value={draft.defaultCurrency} onChange={changeDraft}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select></label>
       </>}
 
+      {tab === "Contracts" && <>
+        <label>Vendor<select name="vendorId" required value={draft.vendorId} onChange={changeDraft}><option value="">Choose vendor</option>{references.vendors.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Contract number<input name="contractNumber" required maxLength={100} value={draft.contractNumber} onChange={changeDraft} /></label>
+        <label>Valid from<input name="contractValidFrom" type="date" required value={draft.contractValidFrom} onChange={changeDraft}/></label>
+        <label>Valid to (optional)<input name="contractValidTo" type="date" value={draft.contractValidTo} onChange={changeDraft}/></label>
+        <label>Currency<select name="currency" value={draft.currency} onChange={changeDraft}><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
+        <label>Vendor contract (optional)<select name="contractId" value={draft.contractId} onChange={changeDraft}><option value="">No contract — manual PO rate</option>{references.contracts.filter(item=>item.vendor_id===draft.vendorId&&item.currency===draft.currency&&item.status==="active").map(item=><option key={item.id} value={item.id}>{item.contract_number} · {item.valid_from} – {item.valid_to||"Open"}</option>)}</select></label>
+        <p className="muted form-hint">Contracts start as drafts. Add effective-dated rates before activation.</p>
+      </>}
+
       {tab === "Purchase orders" && <>
         <label>Vendor<select name="vendorId" required value={draft.vendorId} onChange={changeDraft}><option value="">Choose vendor</option>{references.vendors.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>PO number<input name="poNumber" required maxLength={80} value={draft.poNumber} onChange={changeDraft} /></label>
@@ -309,7 +363,9 @@ export default function SpendGuard() {
         <label>Currency<select name="currency" value={draft.currency} onChange={changeDraft}><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
         <label>Line description<input name="description" required value={draft.description} onChange={changeDraft} /></label>
         <label>Ordered quantity<input name="orderedQuantity" required inputMode="decimal" pattern="\d+(\.\d{1,4})?" value={draft.orderedQuantity} onChange={changeDraft} /></label>
-        <label>Agreed unit rate<input name="unitPrice" required inputMode="decimal" pattern="\d+(\.\d{1,4})?" value={draft.unitPrice} onChange={changeDraft} /></label>
+        {draft.contractId && <label>Effective contract rate<select name="contractRateId" required value={draft.contractRateId} onChange={changeDraft}><option value="">Choose an effective rate</option>{contractRates.map(rate=><option key={rate.id} value={rate.id}>{rate.rate_code} · {rate.description} · {rate.unit_rate} / {rate.unit} ({rate.effective_from} – {rate.effective_to||"Open"})</option>)}</select></label>}
+        <label>Agreed unit rate<input name="unitPrice" required inputMode="decimal" pattern="\d+(\.\d{1,4})?" value={draft.unitPrice} onChange={changeDraft} readOnly={Boolean(draft.contractId)} /></label>
+        {draft.contractId && <p className="muted form-hint">The selected contract rate is snapshotted on this PO line. It must be effective on the order date.</p>}
       </>}
 
       {tab === "Goods received" && <>
@@ -356,18 +412,40 @@ export default function SpendGuard() {
         <thead><tr>
           {tab === "Invoices" ? <><th>INVOICE</th><th>VENDOR</th><th>PO</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th><th>EXCEPTIONS</th><th /></>
             : tab === "Vendors" ? <><th>VENDOR</th><th>TAX ID</th><th>CURRENCY</th><th>EMAIL</th><th>STATUS</th><th>ADDED</th></>
-            : tab === "Purchase orders" ? <><th>PO NUMBER</th><th>VENDOR</th><th>ORDER DATE</th><th>CURRENCY</th><th>STATUS</th><th>LINES</th></>
+            : tab === "Contracts" ? <><th>CONTRACT</th><th>VENDOR</th><th>VALIDITY</th><th>CURRENCY</th><th>STATUS</th><th>RATES</th><th>ACTIONS</th></>
+            : tab === "Purchase orders" ? <><th>PO NUMBER</th><th>VENDOR</th><th>CONTRACT</th><th>ORDER DATE</th><th>CURRENCY</th><th>STATUS</th><th>LINES</th></>
             : <><th>RECEIPT</th><th>PURCHASE ORDER</th><th>RECEIVED</th><th>STATUS</th><th>CREATED</th></>}
         </tr></thead>
         <tbody>{data.items.map((row) => <tr key={row.id}>
           {tab === "Invoices" ? <><td><strong>{row.invoice_number}</strong><small className="cell-sub">{row.id.slice(0, 8)}</small></td><td>{row.vendor_name}</td><td>{row.po_number}</td><td>{new Date(row.invoice_date).toLocaleDateString()}</td><td className="amount-cell">{row.currency} {row.total_amount}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{row.exception_count}</td><td><button className="table-action" disabled={reconcilingId === row.id} onClick={() => reconcile(row.id)}>{reconcilingId === row.id ? "Checking…" : "Reconcile"}</button></td></>
             : tab === "Vendors" ? <><td><strong>{row.name}</strong></td><td>{row.tax_id || "—"}</td><td>{row.default_currency}</td><td>{row.email || "—"}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{new Date(row.created_at).toLocaleDateString()}</td></>
-            : tab === "Purchase orders" ? <><td><strong>{row.po_number}</strong></td><td>{row.vendor_name}</td><td>{new Date(row.order_date).toLocaleDateString()}</td><td>{row.currency}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{row.lines?.length ?? "—"}</td></>
+            : tab === "Contracts" ? <><td><strong>{row.contract_number}</strong></td><td>{row.vendor_name}</td><td>{row.valid_from} – {row.valid_to||"Open"}</td><td>{row.currency}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{row.rate_count}</td><td><button className="table-action" onClick={()=>openContractRates(row)}>Manage rates</button>{row.status==="draft"&&<button className="table-action" disabled={Number(row.rate_count)===0} onClick={()=>activateContract(row)}>Activate</button>}</td></>
+            : tab === "Purchase orders" ? <><td><strong>{row.po_number}</strong></td><td>{row.vendor_name}</td><td>{row.contract_number||"—"}</td><td>{new Date(row.order_date).toLocaleDateString()}</td><td>{row.currency}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{row.lines?.length ?? "—"}</td></>
             : <><td><strong>{row.receipt_number}</strong></td><td>{row.purchase_order_id.slice(0, 8)}</td><td>{new Date(row.received_at).toLocaleString()}</td><td><span className="status-chip neutral">{row.status}</span></td><td>{new Date(row.created_at).toLocaleDateString()}</td></>}
         </tr>)}</tbody>
       </table></div>}
       <div className="panel-foot"><span>Showing {data.items.length} of {data.total} records</span><span>Tenant-scoped · Access controlled</span></div>
     </div>
+
+    {tab === "Contracts" && selectedContract && <div className="data-panel contract-rate-panel">
+      <div className="panel-head"><div><div className="eyebrow">CONTRACT RATE CARD</div><h2>{selectedContract.contract_number}</h2><p className="muted">{selectedContract.status} · {selectedContract.currency} · {selectedContract.valid_from} – {selectedContract.valid_to||"Open"}</p></div>
+        {selectedContract.status==="draft" && <button className="button button-primary button-small" onClick={()=>setRateFormOpen(value=>!value)}>+ Add rate</button>}
+      </div>
+      {rateFormOpen && selectedContract.status==="draft" && <form className="inline-form spend-form" onSubmit={createContractRate}>
+        <div className="inline-form-title"><div><strong>Add effective-dated rate</strong><small>Rate codes cannot overlap within the same contract and remain immutable after creation.</small></div><button type="button" className="icon-button" onClick={()=>setRateFormOpen(false)} aria-label="Close rate form">×</button></div>
+        <label>Rate code<input required maxLength={80} value={rateDraft.rateCode} onChange={e=>setRateDraft({...rateDraft,rateCode:e.target.value})}/></label>
+        <label>Description<input required maxLength={240} value={rateDraft.description} onChange={e=>setRateDraft({...rateDraft,description:e.target.value})}/></label>
+        <label>Unit<input required maxLength={40} value={rateDraft.unit} onChange={e=>setRateDraft({...rateDraft,unit:e.target.value})}/></label>
+        <label>Unit rate<input required inputMode="decimal" pattern="\\d+(\\.\\d{1,4})?" value={rateDraft.unitRate} onChange={e=>setRateDraft({...rateDraft,unitRate:e.target.value})}/></label>
+        <label>Effective from<input required type="date" value={rateDraft.effectiveFrom} onChange={e=>setRateDraft({...rateDraft,effectiveFrom:e.target.value})}/></label>
+        <label>Effective to (optional)<input type="date" value={rateDraft.effectiveTo} onChange={e=>setRateDraft({...rateDraft,effectiveTo:e.target.value})}/></label>
+        <button className="button button-primary" disabled={savingRate}>{savingRate?"Saving…":"Save rate"}</button>
+      </form>}
+      <div className="table-wrap"><table><thead><tr><th>RATE CODE</th><th>DESCRIPTION</th><th>UNIT</th><th>UNIT RATE</th><th>VALID FROM</th><th>VALID TO</th></tr></thead><tbody>
+        {contractRates.map(rate=><tr key={rate.id}><td><strong>{rate.rate_code}</strong></td><td>{rate.description}</td><td>{rate.unit}</td><td>{selectedContract.currency} {rate.unit_rate}</td><td>{rate.effective_from}</td><td>{rate.effective_to||"Open"}</td></tr>)}
+      </tbody></table>{!contractRates.length&&<div className="table-state">No rates added yet. Add at least one rate before activating this contract.</div>}</div>
+      <div className="panel-foot"><span>Rate rows are append-only · Effective dates cannot overlap</span><span>PO lines preserve the selected rate snapshot</span></div>
+    </div>}
 
     {reconciliation && <div className="recon-panel">
       <div className="recon-head">
