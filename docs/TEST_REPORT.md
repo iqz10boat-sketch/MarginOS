@@ -57,3 +57,11 @@ Scenario Lab commit `232d5a0bf159b8c63c2569d086807cca57f2e3d1` passed GitHub Act
 - Audit Log API/UI and Data Imports API/UI were added on the stacked `feature/scenario-lab` branch. Data Imports added migration 007 and covers staged CSV parsing, schema and row validation, immutable committed batches, source idempotency and atomic calls through four existing domain services.
 - Reports added migration 008 for immutable tenant-scoped report snapshots aggregating Cost Intelligence, GrowthPayback and OpsRadar evidence.
 - The latest combined branch head requires a fresh CI run after the import/report integration fixes. Do not consider Audit Log, Data Imports or Reports verified until that run is green.
+
+
+## SpendGuard contract/rate-card enforcement
+
+- Added migration `010_contract_rate_enforcement` for optional contract linkage on purchase orders, rate snapshots on PO lines, non-overlapping rate windows, append-only rate rows and contract status transitions.
+- Added contract CRUD/rate APIs, rate-card management UI and PO contract/rate selection.
+- Added a PostgreSQL integration test covering rate effective dates, overlap rejection, activation, PO rate mismatch rejection, invoice contract-rate mismatch evidence and tenant isolation.
+- The first run applied migration 010 but failed test module import because of escaped SQL template delimiters in the new contract route. The delimiters were corrected; verification must be based on the subsequent run.
