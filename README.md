@@ -84,7 +84,7 @@ No Rentomojo private data is included or accessed. No synthetic dataset or integ
 - Contract and rate-card tables exist, but contract management and PO-to-contract rate validation APIs/UI are not yet delivered.
 - Object-storage uploads for CSVs, password reset, account invitations, MFA and a production email provider are not implemented. CSV imports currently use bounded direct JSON transport and four registered source types.
 - The background worker starts and processes a health/ping job only; business jobs are not wired yet.
-- The CI integration suite covers key core paths, but complete browser E2E, broader concurrency/failure-path coverage, dependency and performance testing remain outstanding. See docs/TEST_REPORT.md.
+- The M11 security regression slice passed Actions run 51329582575: 49 tests, 0 failures/skips; migrations 001–007, static checks and the production build passed. This adds forced-RLS, runtime-role, pooled tenant-context, live-membership and refresh-race checks, but is not a penetration test or production certification. Complete browser E2E, broader endpoint matrices, dependency/secret scanning and performance testing remain outstanding. See docs/TEST_REPORT.md.
 
 See docs/IMPLEMENTATION_PLAN.md for the delivery sequence and docs/DEVELOPMENT_LOG.md for changes made to date.
 

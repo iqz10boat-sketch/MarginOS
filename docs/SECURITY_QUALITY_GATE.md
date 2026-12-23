@@ -1,6 +1,6 @@
 # M11 Security and Quality Gate
 
-**Status:** First adversarial regression slice under CI verification.  
+**Status:** First adversarial regression slice CI-verified in run [51329582575](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51329582575): 49 tests passed, 0 failed, 0 skipped. Migrations 001–007, static checks and the production web build passed.  
 **Scope:** Repository-level engineering checks against the current PostgreSQL/Express application. This is not an independent penetration test, compliance assessment or security certification.
 
 ## Regression coverage added
@@ -22,6 +22,10 @@
 This suite does not establish that every API endpoint is free of IDOR, broken object-level authorization or privilege escalation. Further coverage is still required for every read/write/update/delete/export route and role combination, concurrent review mutations, pooled transactions across all connection-failure paths, object storage, worker jobs, browser E2E, CSP in the deployed reverse proxy, dependency/secret scanning, fuzzing, load and failover tests.
 
 The process-local login rate limiter is not a shared multi-instance control. File imports currently use bounded direct JSON transport; object-storage malware scanning, content-type policy and signed tenant-scoped object keys are not implemented.
+
+## Verification evidence
+
+The exact feature head tested was `d2b5a84d6fe17081539928b7905059e296489005`. The production build also emitted the existing warning that a minified JavaScript chunk exceeds 500 kB; code splitting remains a performance follow-up.
 
 ## Merge gate
 

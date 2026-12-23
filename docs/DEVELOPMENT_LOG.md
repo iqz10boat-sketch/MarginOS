@@ -105,4 +105,4 @@
 - Added cross-tenant read and write denial checks and a physical pooled-connection reuse test proving transaction-local tenant/user context is cleared after commit.
 - Added API tests for missing/malformed tokens, live membership role/status changes taking effect without trusting stale JWT permissions, and refresh CSRF/Origin rejection.
 - Added a concurrent refresh-token replay test to verify reuse revokes the token family, including the token created by the winning rotation.
-- CI verification is pending on `feature/security-quality-gate`. This is regression coverage, not a penetration test or production security certification.
+- GitHub Actions run 51329582575 passed on feature head `d2b5a84d6fe17081539928b7905059e296489005`: 49 tests, 0 failures/skips; migrations 001–007, static checks and the production build passed. This is regression coverage, not a penetration test or production security certification.

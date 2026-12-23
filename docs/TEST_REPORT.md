@@ -72,3 +72,19 @@ The first Executive Overview slice adds read-only, role-filtered cross-domain ag
 - Unit tests cover the current role-to-section and import-source visibility mapping.
 - PostgreSQL integration verifies filtered sections after a membership role change, import counts restricted to readable source types, operational summary counts and tenant isolation across two workspaces.
 - Pull request CI run [51321848124](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51321848124) passed 47 tests, 0 failed, 0 skipped. The merged main-branch run [51322122352](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51322122352) also passed 47 tests and the production build.
+
+
+## M11 Security and Quality Gate
+
+The first adversarial regression slice passed GitHub Actions run [51329582575](https://github.com/iqz10boat-sketch/MarginOS/actions/runs/51329582575) on feature head `d2b5a84d6fe17081539928b7905059e296489005`.
+
+- 49 tests passed; 0 failed; 0 skipped.
+- Migrations 001–007 applied under the separate migrator login.
+- PostgreSQL integration verified the API runtime role is neither superuser nor BYPASSRLS and does not own protected tenant tables.
+- All 30 tenant-owned relations from migrations 001–007 were checked for both ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY.
+- Cross-tenant vendor reads returned no rows; cross-tenant writes were rejected by PostgreSQL RLS.
+- A physical pooled connection was reused across tenant A, unscoped and tenant B transactions; transaction-local tenant/user context did not leak.
+- The API rejected missing/malformed access tokens, reflected live role changes and disabled membership without relying on stale JWT roles, rejected missing CSRF and foreign Origin, and revoked a refresh-token family after concurrent reuse.
+- API static checks and the React/Vite production build passed. Vite continues to warn that a minified JS chunk exceeds 500 kB.
+
+This is regression coverage, not an independent penetration test or security certification. The full endpoint/object authorization matrix, browser E2E, CSP deployment review, shared multi-instance rate limiting, dependency/secret scanning, fuzzing, load and failover testing remain outstanding.
