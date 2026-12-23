@@ -104,6 +104,23 @@ test("GrowthPayback stores pseudonymous acquisition data and calculates cohort e
   channelId:channel.payload.data.id,campaignCode:"cross-tenant",name:"Cross Tenant Attempt"
  }});
  assert.equal(foreignChannel.status,404);
+ const secondChannel=await call("/api/v1/growth/channels",{method:"POST",token:other.payload.data.accessToken,body:{channelCode:"paid-search",name:"Paid Search"}});
+ assert.equal(secondChannel.status,201);
+ const secondCampaign=await call("/api/v1/growth/campaigns",{method:"POST",token:other.payload.data.accessToken,body:{
+  channelId:secondChannel.payload.data.id,campaignCode:"winter-cohort",name:"Winter Acquisition"
+ }});
+ assert.equal(secondCampaign.status,201);
+ const sameOpaqueKey=await call("/api/v1/growth/acquisitions",{method:"POST",token:other.payload.data.accessToken,body:{
+  pseudonymousCustomerKey:acquisitionPayloads[0].pseudonymousCustomerKey,sourceSystem:"growth-test",
+  sourceRecordId:"same-customer-"+randomUUID(),acquiredAt:"2026-12-06",city:"Hyderabad",
+  attributionMethod:"last_touch",attributions:[{campaignId:secondCampaign.payload.data.id,weight:"1.00000000"}]
+ }});
+ assert.equal(sameOpaqueKey.status,201,JSON.stringify(sameOpaqueKey.payload));
+ const otherCustomerHash=await withTenant(other.payload.data.tenant.id,client=>client.query(
+  "SELECT customer_key_hash FROM customer_acquisitions WHERE tenant_id=$1 AND id=$2",
+  [other.payload.data.tenant.id,sameOpaqueKey.payload.data.acquisition.id]
+ ),other.payload.data.user.id);
+ assert.notEqual(otherCustomerHash.rows[0].customer_key_hash,storedCustomerKey.rows[0].customer_key_hash);
  const ownerDetail=await call("/api/v1/growth/metrics/runs/"+metric.payload.data.id,{token:owner.accessToken});
  assert.equal(ownerDetail.status,200);
  const ownerRuns=await call("/api/v1/growth/metrics/runs",{token:owner.accessToken});
