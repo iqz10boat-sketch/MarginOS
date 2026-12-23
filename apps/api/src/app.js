@@ -9,6 +9,7 @@ import { requestContext } from "./lib/http.js";
 import { notFoundHandler, errorHandler } from "./middleware/error-handler.js";
 import authRoutes from "./routes/auth.js";
 import spendGuardRoutes from "./routes/spendguard.js";
+import contractRoutes from "./routes/contracts.js";
 import opsRadarRoutes from "./routes/opsradar.js";
 import costRoutes from "./routes/costs.js";
 import growthRoutes from "./routes/growth.js";
@@ -52,6 +53,7 @@ export function createApp() {
   });
   app.use("/api/v1/auth", authRoutes);
   app.use("/api/v1", spendGuardRoutes);
+  app.use("/api/v1/contracts", contractRoutes);
   app.use("/api/v1/operations", opsRadarRoutes);
   app.use("/api/v1/costs", costRoutes);
   app.use("/api/v1/growth", growthRoutes);
