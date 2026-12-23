@@ -17,7 +17,7 @@ const schemas = {
       sourceSystem:z.string().trim().min(1).max(80),sourceRecordId:z.string().trim().min(1).max(160),
       activityType:z.enum(activityTypes),status:z.enum(["completed","failed","cancelled","in_progress"]),
       activityTimestamp:z.string().datetime({offset:true}),completedAt:z.string().datetime({offset:true}).nullable().optional(),
-      city:z.string().trim().max(120).nullable().optional().optional(),warehouse:z.string().trim().max(120).nullable().optional(),
+      city:z.string().trim().max(120).nullable().optional(),warehouse:z.string().trim().max(120).nullable().optional(),
       productCategory:z.string().trim().max(120).nullable().optional(),vendorId:z.string().uuid().nullable().optional()
     }).strict()
   },
